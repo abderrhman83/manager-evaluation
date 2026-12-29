@@ -11,112 +11,390 @@
 <meta name="apple-mobile-web-app-title" content="تقييم الأداء">
 <title>تقييم أداء المسؤولين</title>
 <style>
-:root{--bg:#f7f6f2;--fg:#1f2328;--card:#fff;--mut:#6b7280;--bd:#e3e1da;--ac:#0f766e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181b;--fg:#e8e8e6;--card:#1f2326;--mut:#9aa0a6;--bd:#33383c;--ac:#2dd4bf}}
-:root[data-theme="dark"]{--bg:#15181b;--fg:#e8e8e6;--card:#1f2326;--mut:#9aa0a6;--bd:#33383c;--ac:#2dd4bf}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
-main{max-width:640px;margin:0 auto;padding:14px}
-h1{font-size:1.15rem;margin:4px 0 12px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.tab{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:20px;font:inherit;cursor:pointer}
+:root{
+  --bg:#f4f5f7;
+  --fg:#111827;
+  --card:#ffffff;
+  --card-2:#f9fafb;
+  --mut:#6b7280;
+  --bd:#e5e7eb;
+  --ac:#0f766e;
+  --ac-soft:#e6f4f1;
+  --ac-hover:#0d635c;
+  --ok:#15803d;
+  --ok-bg:#dcfce7;
+  --warn:#b45309;
+  --warn-bg:#fef3c7;
+  --bad:#b91c1c;
+  --bad-bg:#fee2e2;
+  --shadow:0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.06);
+  --r:14px;
+  --r-sm:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1215;--fg:#f3f4f6;--card:#181c20;--card-2:#20252b;--mut:#9ca3af;--bd:#2d333b;
+    --ac:#2dd4bf;--ac-soft:#132c29;--ac-hover:#5eead4;
+    --ok:#4ade80;--ok-bg:#143322;--warn:#fbbf24;--warn-bg:#3b2d0b;--bad:#f87171;--bad-bg:#3b1616;
+    --shadow:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 14px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1215;--fg:#f3f4f6;--card:#181c20;--card-2:#20252b;--mut:#9ca3af;--bd:#2d333b;
+  --ac:#2dd4bf;--ac-soft:#132c29;--ac-hover:#5eead4;
+  --ok:#4ade80;--ok-bg:#143322;--warn:#fbbf24;--warn-bg:#3b2d0b;--bad:#f87171;--bad-bg:#3b1616;
+  --shadow:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 14px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  line-height:1.55;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
+}
+header.top{
+  position:sticky;top:0;z-index:20;
+  background:var(--card);
+  border-bottom:1px solid var(--bd);
+  box-shadow:var(--shadow);
+  padding:10px 14px 0;
+}
+.top-in{max-width:860px;margin:0 auto}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px}
+.brand h1{font-size:1.15rem;margin:0;font-weight:800;letter-spacing:-.01em;color:var(--fg)}
+.brand-sub{font-size:.78rem;color:var(--mut)}
+.sync-pill{
+  font-size:.78rem;padding:4px 10px;border-radius:999px;background:var(--card-2);
+  border:1px solid var(--bd);color:var(--mut);white-space:nowrap;max-width:52%;overflow:hidden;text-overflow:ellipsis;
+}
+.nav-tabs{display:flex;gap:6px;margin-top:2px}
+.nav-btn{
+  flex:1;max-width:220px;border:0;background:transparent;color:var(--mut);
+  font:inherit;font-weight:700;font-size:.95rem;padding:10px 14px;cursor:pointer;
+  border-bottom:3px solid transparent;transition:all .18s ease;
+}
+.nav-btn:hover{color:var(--fg)}
+.nav-btn.on{color:var(--ac);border-bottom-color:var(--ac)}
+
+main{max-width:860px;margin:0 auto;padding:14px}
+.view{display:none;animation:fadeIn .2s ease}
+.view.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:var(--r);
+  padding:14px;
+  margin:12px 0;
+  box-shadow:var(--shadow);
+}
+.mut{color:var(--mut);font-size:.84rem}
+.sync-bar{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  padding:10px 12px;
+}
+.btn-group{display:flex;gap:6px;flex-wrap:wrap}
+button.btn,label.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:inherit;font-size:.86rem;font-weight:600;
+  background:var(--card);color:var(--fg);border:1px solid var(--bd);
+  border-radius:var(--r-sm);padding:7px 12px;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .1s;
+}
+button.btn:hover,label.btn:hover{background:var(--card-2);border-color:var(--mut)}
+button.btn:active{transform:scale(.98)}
+button.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.btn.pri:hover{background:var(--ac-hover)}
+button.btn:disabled{opacity:.6;cursor:not-allowed}
+button.btn.sm{padding:5px 10px;font-size:.8rem}
+button.btn.dng{color:var(--bad);border-color:var(--bd)}
+
+/* Dashboard */
+.kpi-strip{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:10px;
+  margin:10px 0 14px;
+}
+.stat-box{
+  background:var(--card);border:1px solid var(--bd);border-radius:var(--r);
+  padding:12px 14px;box-shadow:var(--shadow);
+}
+.stat-box .lbl{font-size:.78rem;color:var(--mut);margin-bottom:4px}
+.stat-box .val{font-size:1.55rem;font-weight:800;line-height:1.1;color:var(--fg)}
+.stat-box .sub{font-size:.76rem;color:var(--mut);margin-top:4px}
+
+.dash-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:12px;
+}
+.mgr-card{
+  background:var(--card);border:1px solid var(--bd);border-radius:var(--r);
+  padding:14px;box-shadow:var(--shadow);cursor:pointer;
+  transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;
+  display:flex;flex-direction:column;gap:10px;
+}
+.mgr-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--ac)}
+.mgr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.mgr-name{font-weight:800;font-size:.98rem;color:var(--fg)}
+.mgr-person{font-size:.82rem;color:var(--mut)}
+.mgr-score-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mgr-score{font-size:1.75rem;font-weight:800;line-height:1}
+.mgr-score span{font-size:.82rem;color:var(--mut);font-weight:500}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.76rem;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;
+}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.neu{background:var(--card-2);color:var(--mut);border:1px solid var(--bd)}
+.pill.solid{color:#fff}
+
+.track{height:8px;background:var(--bd);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--ac);border-radius:999px;transition:width .25s ease}
+.mgr-meta{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--mut)}
+
+/* Tabs inside Evaluation View */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.tab{
+  flex:none;border:1px solid var(--bd);background:var(--card);color:var(--fg);
+  padding:8px 14px;border-radius:999px;font:inherit;font-size:.88rem;font-weight:600;
+  cursor:pointer;transition:all .15s;box-shadow:var(--shadow);
+}
+.tab:hover{border-color:var(--ac)}
 .tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
-.mut{color:var(--mut);font-size:.85rem}
-input[type=text],input[type=number]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 8px}
-#pd{width:100%;box-sizing:border-box;margin-top:6px}
-.big{display:flex;align-items:center;gap:12px}
-#sc{font-size:2rem;font-weight:700}
-.bd,#rt{color:#fff;border-radius:12px;padding:2px 10px;font-size:.85rem;white-space:nowrap}
-.track{height:8px;background:var(--bd);border-radius:4px;margin-top:8px;overflow:hidden}
-#bar{height:100%;background:var(--ac);width:0}
-.kh{display:flex;justify-content:space-between;gap:8px}
-.kh b{color:var(--ac);white-space:nowrap}
-details{margin:6px 0}
-summary{cursor:pointer;color:var(--ac);font-size:.85rem}
-.tx{font-size:.85rem;color:var(--mut);white-space:pre-line;margin:6px 0 0}
-.pt{border-top:1px dashed var(--bd);padding-top:8px;margin-top:8px}
-.kr{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}
-.kr input[type=number]{width:5.5rem;text-align:center}
-.ck{display:block;margin:2px 0}
-.ks{margin-top:8px;font-weight:600}
+#sub{padding-top:0}#sub:empty{display:none}
+#sub .tab{padding:5px 12px;font-size:.82rem}
+
+input[type=text],input[type=number]{
+  font:inherit;color:var(--fg);background:var(--card-2);
+  border:1px solid var(--bd);border-radius:8px;padding:7px 10px;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+input[type=text]:focus,input[type=number]:focus,textarea:focus{
+  border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-soft);
+}
+#pd{width:100%;margin-top:8px}
+
+.eval-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.weight-badge{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.weight-badge.ok{background:var(--ok-bg);color:var(--ok)}
+.weight-badge.bad{background:var(--bad-bg);color:var(--bad)}
+
+.big{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#sc{font-size:2.1rem;font-weight:800;line-height:1}
+
+/* Week Accordion */
+.wk{
+  background:var(--card);border:1px solid var(--bd);border-radius:var(--r);
+  margin:12px 0;box-shadow:var(--shadow);overflow:hidden;
+}
+.wk>summary{
+  list-style:none;cursor:pointer;padding:12px 14px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:1rem;font-weight:800;color:var(--fg);background:var(--card-2);
+  border-bottom:1px solid transparent;
+}
+.wk[open]>summary{border-bottom-color:var(--bd)}
+.wk>summary::-webkit-details-marker{display:none}
+.wk-body{padding:10px 12px}
+.chev{display:inline-block;transition:transform .2s ease;color:var(--mut);font-size:.85rem;margin-inline-end:6px}
+details[open]>summary .chev{transform:rotate(-90deg)}
+
+/* KPI Item Accordion (collapsible inside week) */
+.kpi-acc{
+  background:var(--card);border:1px solid var(--bd);border-radius:12px;
+  margin:8px 0;overflow:hidden;transition:border-color .15s;
+}
+.kpi-acc[open]{border-color:var(--ac)}
+.kpi-acc>summary{
+  list-style:none;cursor:pointer;padding:11px 12px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--card);
+}
+.kpi-acc>summary::-webkit-details-marker{display:none}
+.kpi-acc>summary:hover{background:var(--card-2)}
+.kpi-title-wrap{display:flex;align-items:flex-start;gap:6px;flex:1;min-width:0}
+.kpi-title{font-weight:700;font-size:.92rem;color:var(--fg);line-height:1.4}
+.kpi-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.kpi-w{
+  font-size:.76rem;font-weight:800;color:var(--ac);background:var(--ac-soft);
+  padding:2px 8px;border-radius:8px;white-space:nowrap;
+}
+.kpi-body{padding:10px 12px 12px;border-top:1px solid var(--bd);background:var(--card)}
+
+details.meta-d{margin:2px 0 8px}
+details.meta-d>summary{cursor:pointer;color:var(--ac);font-size:.82rem;font-weight:600}
+.tx{font-size:.83rem;color:var(--mut);white-space:pre-line;margin:6px 0 0;background:var(--card-2);padding:8px 10px;border-radius:8px;border:1px solid var(--bd)}
+
+.pt{border-top:1px dashed var(--bd);padding-top:10px;margin-top:10px}
+.pt:first-of-type{border-top:0;padding-top:4px;margin-top:4px}
+.kr{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.kr input[type=number]{width:6rem;text-align:center}
+.ck{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.9rem;cursor:pointer}
+.ck input[type=checkbox]{width:17px;height:17px;accent-color:var(--ac)}
+.ks{
+  margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--card-2);
+  font-weight:700;font-size:.88rem;color:var(--fg);
+}
 .pn{margin:6px 0 0}
-.pn>summary{font-size:.8rem;color:var(--mut)}
-.xb{background:var(--ac);color:#fff;border-color:var(--ac)}
-#sub{margin-top:4px}#sub:empty{display:none}
-#sub .tab{padding:5px 14px;font-size:.9rem}
-.wk{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin:10px 0}
-.wk>summary{font-size:1rem;font-weight:700;color:var(--fg)}
+.pn>summary{font-size:.78rem;color:var(--mut);cursor:pointer}
 .nt{display:flex;gap:6px;align-items:flex-start;margin:6px 0}
-.nt textarea{flex:1;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;resize:none;overflow:hidden;min-height:2.4rem;box-sizing:border-box}
-.nt button,.ad{font:inherit;background:none;border:1px solid var(--bd);color:var(--mut);border-radius:8px;padding:4px 10px;cursor:pointer}
+.nt textarea{
+  flex:1;font:inherit;font-size:.88rem;color:var(--fg);background:var(--card-2);
+  border:1px solid var(--bd);border-radius:8px;padding:6px 8px;resize:none;overflow:hidden;min-height:2.3rem;
+}
+.nt button,.ad{
+  font:inherit;font-size:.8rem;background:var(--card);border:1px solid var(--bd);
+  color:var(--mut);border-radius:8px;padding:4px 10px;cursor:pointer;
+}
+.ad:hover{border-color:var(--ac);color:var(--ac)}
+
 table{width:100%;border-collapse:collapse}
-td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:start}
-button.rs,label.rs{display:inline-block;font:inherit;background:none;border:1px solid var(--bd);color:var(--mut);border-radius:8px;padding:6px 12px;cursor:pointer}
+td,th{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:start;font-size:.88rem}
+th{color:var(--mut);font-weight:700;font-size:.8rem}
+@media (max-width:520px){
+  .kpi-acc>summary{flex-direction:column;align-items:stretch;gap:8px}
+  .kpi-badges{justify-content:flex-start}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head>
 <body>
-<main>
-<h1>تقييم أداء المسؤولين</h1>
-<div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-  <div style="display:flex;gap:6px;flex-wrap:wrap">
-    <button class="rs xb" onclick="syncSaveDept()" id="btnSaveD">حفظ هذه الإدارة في الشيت</button>
-    <button class="rs" onclick="syncSaveAll()" id="btnSaveAll">حفظ الكل</button>
-    <button class="rs" onclick="syncLoad()" id="btnLoad">جلب من الشيت</button>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div>
+        <h1>تقييم أداء المسؤولين</h1>
+        <div class="brand-sub">لوحة المتابعة والتقييمات الشهرية</div>
+      </div>
+      <span class="sync-pill" id="syncMsg">جاهز للمزامنة</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-btn on" id="navDash" onclick="setView('dash')">📊 لوحة المؤشرات</button>
+      <button class="nav-btn" id="navEval" onclick="setView('eval')">📝 التقييمات</button>
+    </div>
   </div>
-  <span class="mut" id="syncMsg">جاهز للمزامنة</span>
-</div>
-<div class="tabs" id="tabs"></div>
-<div class="tabs" id="sub"></div>
-<div class="card">
-<b id="mg"></b>
-<button class="rs xb" onclick="xr()" style="margin:6px 0">تصدير تقرير هذه الإدارة (Excel بدون معادلات)</button> <span class="mut" id="xm2"></span>
-<input type="text" id="pd" placeholder="فترة التقييم (مثال: ديسمبر 2026)" oninput="st(cur).p=this.value;save()">
-</div>
-<div class="card">
-<div class="big"><span id="sc">0</span><span class="mut">من 100 (متوسط الأسابيع المقيَّمة)</span><span id="rt"></span></div>
-<div class="track"><div id="bar"></div></div>
-<div class="mut" id="pg" style="margin-top:6px"></div>
-<div class="mut" id="wk"></div>
-</div>
-<div id="kp"></div>
-<div class="card">
-<b>مقارنة الإدارات</b>
-<table><tr class="mut"><th>الإدارة</th><th>الدرجة</th><th>التقدير</th></tr><tbody id="sm"></tbody></table>
-</div>
-<p class="mut">أنواع التتبع: نسبة مقابل مستهدف، عدّاد (كل حالة تخصم 25%)، التزام بالموعد (تم ÷ الإجمالي)، زمن، استبيان، وقائمة إنجاز. درجة البند هي متوسط أجزائه، والنقاط = الوزن × الدرجة، والدرجة النهائية للإدارة هي متوسط درجات الأسابيع المقيَّمة. التقدير: 90 فأكثر ممتاز، 80 جيد جداً، 70 جيد، 60 مقبول، وأقل من ذلك ضعيف.</p>
-<div class="card"><b>النسخ الاحتياطي والتطبيق</b><div class="mut" id="bl"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="rs" onclick="bk()">حفظ نسخة احتياطية</button><label class="rs">استرجاع نسخة<input type="file" accept=".json,application/json" onchange="rf(this)" hidden></label><button class="rs" onclick="dl()">تنزيل التطبيق كملف</button></div><button class="rs xb" id="bkc" onclick="bkok()" style="display:none;margin-top:8px">تأكيد الاسترجاع (يستبدل البيانات الحالية)</button><div class="mut" id="bm" style="margin-top:6px"></div></div>
-<button class="rs xb" id="xb" onclick="xl()">كل الإدارات — تصدير إلى Excel (بالمعادلات)</button> <span class="mut" id="xm"></span>
-<br><br><button class="rs" id="rs" onclick="rs()">مسح تقييم هذه الإدارة</button>
+</header>
+
+<main>
+  <!-- Sync Bar -->
+  <div class="card sync-bar">
+    <div class="btn-group">
+      <button class="btn pri sm" onclick="syncSaveDept()" id="btnSaveD">حفظ الإدارة الحالية</button>
+      <button class="btn sm" onclick="syncSaveAll()" id="btnSaveAll">حفظ الكل</button>
+      <button class="btn sm" onclick="syncLoad()" id="btnLoad">جلب من الشيت</button>
+    </div>
+    <span class="mut" id="syncHint">مربوط بـ Google Sheets</span>
+  </div>
+
+  <!-- VIEW 1: DASHBOARD -->
+  <section id="viewDash" class="view on">
+    <div class="kpi-strip" id="dashStats"></div>
+    <div class="dash-grid" id="dashGrid"></div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <b>ملخص المقارنة السريعة</b>
+        <button class="btn pri sm" onclick="xl()">كل الإدارات — تصدير Excel (بالمعادلات)</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>الإدارة / المسؤول</th><th>الاكتمال</th><th>الدرجة</th><th>التقدير</th></tr></thead>
+          <tbody id="sm"></tbody>
+        </table>
+      </div>
+      <div class="mut" id="xm" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: EVALUATIONS -->
+  <section id="viewEval" class="view">
+    <div class="tabs" id="tabs"></div>
+    <div class="tabs" id="sub"></div>
+
+    <div class="card">
+      <div class="eval-head">
+        <div>
+          <b id="mg" style="font-size:1.05rem">أ. يحيى رمضان</b>
+          <div class="mut" id="dn">موارد بشرية</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <span class="weight-badge ok" id="wtCheck">الأوزان: 100%</span>
+          <button class="btn pri sm" onclick="xr()">تصدير تقرير الإدارة (Excel)</button>
+        </div>
+      </div>
+      <div class="mut" id="xm2" style="margin-top:4px"></div>
+      <input type="text" id="pd" placeholder="فترة التقييم (مثال: يناير 2027)" oninput="st(cur).p=this.value;save()">
+    </div>
+
+    <div class="card">
+      <div class="big">
+        <span id="sc">0.0</span>
+        <span class="mut">من 100 (متوسط الأسابيع المقيَّمة)</span>
+        <span id="rt" class="pill solid" style="display:none"></span>
+      </div>
+      <div class="track" style="margin-top:10px"><div class="fill" id="bar" style="width:0%"></div></div>
+      <div class="mut" id="pg" style="margin-top:8px"></div>
+      <div class="mut" id="wk" style="margin-top:2px"></div>
+    </div>
+
+    <div id="kp"></div>
+
+    <p class="mut" style="padding:0 4px">
+      أنواع التتبع: نسبة مقابل مستهدف، عدّاد (كل حالة تخصم 25%)، التزام بالموعد (تم ÷ الإجمالي)، زمن، استبيان، وقائمة إنجاز. التقدير: 90 فأكثر ممتاز، 80 جيد جداً، 70 جيد، 60 مقبول، وأقل من ذلك ضعيف.
+    </p>
+
+    <div class="card">
+      <b>النسخ الاحتياطي والتطبيق</b>
+      <div class="mut" id="bl" style="margin-top:4px">لم تُحفظ نسخة احتياطية بعد.</div>
+      <div class="btn-group" style="margin-top:10px">
+        <button class="btn sm" onclick="bk()">حفظ نسخة احتياطية</button>
+        <label class="btn sm">استرجاع نسخة<input type="file" accept=".json,application/json" onchange="rf(this)" hidden></label>
+        <button class="btn sm" onclick="dl()">تنزيل التطبيق كملف</button>
+        <button class="btn sm dng" id="rs" onclick="rs()">مسح تقييم هذه الإدارة</button>
+      </div>
+      <button class="btn pri sm" id="bkc" onclick="bkok()" style="display:none;margin-top:8px">تأكيد الاسترجاع (يستبدل البيانات الحالية)</button>
+      <div class="mut" id="bm" style="margin-top:6px"></div>
+    </div>
+  </section>
 </main>
+
 <script>
 const SH={
-L:["القيادة والتوجيه والتطوير","ارسال كل التقييمات لفرق العمل وتسليمها للموارد البشرية في المواعيد, دون أي تظلمات مقبولة.  عقد الاجتماع الاسبوعي الفعال مع فريق العمل.","تقرير الموارد البشرية (تواريخ الإغلاق – سجل التظلمات).  محاضر الاجتماعات الأسبوعية.",[["k","",0,["تسليم كل التقييمات للموارد البشرية في موعدها","عقد الاجتماع الأسبوعي الفعال مع الفريق"]],["c","تظلمات مقبولة (عدد)"]]],
-E:["منع الأخطاء التشغيلية وحل المشكلات","منع الاخطاء الجسيمة والمعالجة الفورية عند الحدوث مع وضع وتفيذ إجراءات الوقاية من تكرار الأخطاء البسيطة.  عقد الاجتماعات التنسيقية الموثقة مع الإدارات لتخطي العقبات مع الالتزام التام بنتائجها.","سجل الأخطاء والشكاوى (عدد الأخطاء الجسيمة - الاجراء المتخذ).  تقارير الاجتماعات التنسيقية بين الإدارات وسجل الشكاوى.",[["c","أخطاء جسيمة (عدد)"],["k","",0,["معالجة فورية ووقاية من تكرار الأخطاء البسيطة","اجتماعات تنسيقية موثقة والالتزام بنتائجها"]]]],
+L:["القيادة والتوجيه والتطوير","ارسال كل التقييمات لفرق العمل وتسليمها للموارد البشرية في المواعيد, دون أي تظلمات مقبولة. عقد الاجتماع الاسبوعي الفعال مع فريق العمل.","تقرير الموارد البشرية (تواريخ الإغلاق – سجل التظلمات). محاضر الاجتماعات الأسبوعية.",[["k","",0,["تسليم كل التقييمات للموارد البشرية في موعدها","عقد الاجتماع الأسبوعي الفعال مع الفريق"]],["c","تظلمات مقبولة (عدد)"]]],
+E:["منع الأخطاء التشغيلية وحل المشكلات","منع الاخطاء الجسيمة والمعالجة الفورية عند الحدوث مع وضع وتفيذ إجراءات الوقاية من تكرار الأخطاء البسيطة. عقد الاجتماعات التنسيقية الموثقة مع الإدارات لتخطي العقبات مع الالتزام التام بنتائجها.","سجل الأخطاء والشكاوى (عدد الأخطاء الجسيمة - الاجراء المتخذ). تقارير الاجتماعات التنسيقية بين الإدارات وسجل الشكاوى.",[["c","أخطاء جسيمة (عدد)"],["k","",0,["معالجة فورية ووقاية من تكرار الأخطاء البسيطة","اجتماعات تنسيقية موثقة والالتزام بنتائجها"]]]],
 R:["الإبلاغ المسبق بالمخاطر مع التوصيات","الإبلاغ عن المخاطر قبل حدوثها متضمنة التوصيات.","سجل الإبلاغ المسبق بالمخاطر لدى ابوراشد.",[["d","مخاطر أُبلغ عنها مسبقاً مع توصيات ÷ إجمالي المخاطر"]]],
 T:["التقارير الفعالة","الالتزام بجودة اعداد وتسليم التقارير الدورية أو الاستثنائية في موعدها.","سجل التقارير لدى ابوراشد",[["d","تقارير سُلّمت في موعدها ÷ إجمالي التقارير"]]],
 C:["التكامل والتعاون بين الإدارات","تحقيق تقييم 90% كحد أدنى في استبيان التعاون والاستجابة والتنسيق مع الإدارات الأخرى.","استبيان التعاون والاستجابة والتنسيق الأسبوعي.",[["s","نتيجة استبيان التعاون والاستجابة %",90]]],
-B:["بناء بيئة العمل الإيجابية","تحقيق تقييم 90% كحد أدنى في استبيان الرضا الوظيفي الشهري السري.  تحقيق صفر شكاوى من فريق العمل مثبتة بعد تحقيق الموارد البشرية.","استبيان الرضا الوظيفي الشهري السري.  تقارير الموارد البشرية.",[["s","نتيجة استبيان الرضا الوظيفي %",90],["c","شكاوى مثبتة من الفريق (عدد)"]]],
+B:["بناء بيئة العمل الإيجابية","تحقيق تقييم 90% كحد أدنى في استبيان الرضا الوظيفي الشهري السري. تحقيق صفر شكاوى من فريق العمل مثبتة بعد تحقيق الموارد البشرية.","استبيان الرضا الوظيفي الشهري السري. تقارير الموارد البشرية.",[["s","نتيجة استبيان الرضا الوظيفي %",90],["c","شكاوى مثبتة من الفريق (عدد)"]]],
 M:["الامتثال المهني","انضباط مهني دون تسجيل أي مخالفات أو شكاوى سلوكية","تقارير الموارد البشرية.",[["c","مخالفات أو شكاوى سلوكية (عدد)"]]]
 };
 const CS=[
-["تسجيل الشكاوى والطلبات ومتابعتها",25,"• تسجيل 100% من استفسارات وطلبات وشكاوى العملاء وتوجيهها للإدارة المعنية.  • متابعة الرد والإجراء المتخذ مع الإدارات حتى إغلاق الطلب/الشكوى دون تأخير.","• نسبة الشكاوى والطلبات المسجلة والمحوّلة (المسجل ÷ الإجمالي) × 100.  • مراجعة جروبات الواتساب وزمن متابعة وإغلاق الشكوى.",[["p","الشكاوى والطلبات المسجلة والمحوّلة %",100],["d","شكاوى وطلبات أُغلقت دون تأخير ÷ الإجمالي"]]],
-["تحديث البيانات وإرسال التقرير الأسبوعي",20,"• تحديث حالة الطلب/الشكاوى أولاً بأول بدقة واكتمال 100%, مع التصعيد للمدير العام في حال الضرورة.  • إرسال التقرير الأسبوعي الدوري بملخص الشكاوى والطلبات في موعده المحدد دون تأخير.","• مراجعة دقة واكتمال تحديث الحالات ومراجعة ما تم تصعيده مقارنة بحالات الضرورة الفعلية.  • سجل إرسال التقرير الأسبوعي الدوري في موعده (المسلّم في الموعد ÷ الإجمالي) × 100.",[["p","دقة واكتمال تحديث حالات الطلبات والشكاوى %",100],["d","تصعيدات للمدير العام مبررة بحالة ضرورة فعلية ÷ إجمالي التصعيدات"],["d","تقارير أسبوعية سُلّمت في موعدها ÷ المطلوب"]]],
-["احترافية التعامل مع العملاء",25,"• التعامل بلباقة واحترافية عالية مع العملاء والحفاظ على صورة الشركة.  • تحقيق 0 شكاوى موثقة من العملاء تتعلق بسوء الأسلوب أو ضعف المهنية.","• عدد شكاوى العملاء حول أسلوب التعامل.  • تقييم وفيد باك إدارة الفروع الدوري.",[["c","شكاوى العملاء حول أسلوب التعامل (عدد)"],["s","تقييم وفيد باك إدارة الفروع الدوري %",90]]],
-["التعاون مع الإدارات والتواصل مع العملاء (الفروع)",15,"• إرسال رسائل التحديثات والتغييرات والتعليمات والسياسات والطلبات والاستفسارات للعملاء سواء على العام أو الخاص بدقة وفي الوقت المحدد.  • التنسيق الفعّال والاستجابة السريعة مع الإدارات الأخرى لحل المشكلات.","• مراجعة سجل/جروبات الواتساب (دقة وسرعة إرسال الرسائل والتعليمات للفروع).  • فيد باك وتقييم الإدارات الأخرى وإدارة العملاء عن سرعة التنسيق والاستجابة.",[["d","رسائل وتعليمات أُرسلت بدقة وفي الوقت المحدد ÷ الإجمالي"],["s","تقييم الإدارات الأخرى وإدارة العملاء لسرعة التنسيق والاستجابة %",90]]],
-["الامتثال المهني والسلوكي والانضباط الإداري",15,"• تحقيق 0 مخالفات للضوابط واللوائح الداخلية و0 شكاوى سلوكية أو مهنية.  • الالتزام ≥95% بمواعيد العمل والاجتماعات.  • تنفيذ ≥90% من الاتفاقات والتكليفات الصادرة في مواعيدها المحددة.","• تقرير الجزاءات والمخالفات من الموارد البشرية وسجل الشكاوى السلوكية الموثقة.  • سجل الحضور والانصراف وحضور الاجتماعات.  • قائمة متابعة تنفيذ الاتفاقات والتكليفات.",[["c","مخالفات للضوابط واللوائح الداخلية (عدد)"],["c","شكاوى سلوكية أو مهنية (عدد)"],["p","الالتزام بمواعيد العمل والاجتماعات %",95],["p","تنفيذ الاتفاقات والتكليفات في مواعيدها %",90]]]
+["تسجيل الشكاوى والطلبات ومتابعتها",25,"• تسجيل 100% من استفسارات وطلبات وشكاوى العملاء وتوجيهها للإدارة المعنية. • متابعة الرد والإجراء المتخذ مع الإدارات حتى إغلاق الطلب/الشكوى دون تأخير.","• نسبة الشكاوى والطلبات المسجلة والمحوّلة (المسجل ÷ الإجمالي) × 100. • مراجعة جروبات الواتساب وزمن متابعة وإغلاق الشكوى.",[["p","الشكاوى والطلبات المسجلة والمحوّلة %",100],["d","شكاوى وطلبات أُغلقت دون تأخير ÷ الإجمالي"]]],
+["تحديث البيانات وإرسال التقرير الأسبوعي",20,"• تحديث حالة الطلب/الشكاوى أولاً بأول بدقة واكتمال 100%, مع التصعيد للمدير العام في حال الضرورة. • إرسال التقرير الأسبوعي الدوري بملخص الشكاوى والطلبات في موعده المحدد دون تأخير.","• مراجعة دقة واكتمال تحديث الحالات ومراجعة ما تم تصعيده مقارنة بحالات الضرورة الفعلية. • سجل إرسال التقرير الأسبوعي الدوري في موعده (المسلّم في الموعد ÷ الإجمالي) × 100.",[["p","دقة واكتمال تحديث حالات الطلبات والشكاوى %",100],["d","تصعيدات للمدير العام مبررة بحالة ضرورة فعلية ÷ إجمالي التصعيدات"],["d","تقارير أسبوعية سُلّمت في موعدها ÷ المطلوب"]]],
+["احترافية التعامل مع العملاء",25,"• التعامل بلباقة واحترافية عالية مع العملاء والحفاظ على صورة الشركة. • تحقيق 0 شكاوى موثقة من العملاء تتعلق بسوء الأسلوب أو ضعف المهنية.","• عدد شكاوى العملاء حول أسلوب التعامل. • تقييم وفيد باك إدارة الفروع الدوري.",[["c","شكاوى العملاء حول أسلوب التعامل (عدد)"],["s","تقييم وفيد باك إدارة الفروع الدوري %",90]]],
+["التعاون مع الإدارات والتواصل مع العملاء (الفروع)",15,"• إرسال رسائل التحديثات والتغييرات والتعليمات والسياسات والطلبات والاستفسارات للعملاء سواء على العام أو الخاص بدقة وفي الوقت المحدد. • التنسيق الفعّال والاستجابة السريعة مع الإدارات الأخرى لحل المشكلات.","• مراجعة سجل/جروبات الواتساب (دقة وسرعة إرسال الرسائل والتعليمات للفروع). • فيد باك وتقييم الإدارات الأخرى وإدارة العملاء عن سرعة التنسيق والاستجابة.",[["d","رسائل وتعليمات أُرسلت بدقة وفي الوقت المحدد ÷ الإجمالي"],["s","تقييم الإدارات الأخرى وإدارة العملاء لسرعة التنسيق والاستجابة %",90]]],
+["الامتثال المهني والسلوكي والانضباط الإداري",15,"• تحقيق 0 مخالفات للضوابط واللوائح الداخلية و0 شكاوى سلوكية أو مهنية. • الالتزام ≥95% بمواعيد العمل والاجتماعات. • تنفيذ ≥90% من الاتفاقات والتكليفات الصادرة في مواعيدها المحددة.","• تقرير الجزاءات والمخالفات من الموارد البشرية وسجل الشكاوى السلوكية الموثقة. • سجل الحضور والانصراف وحضور الاجتماعات. • قائمة متابعة تنفيذ الاتفاقات والتكليفات.",[["c","مخالفات للضوابط واللوائح الداخلية (عدد)"],["c","شكاوى سلوكية أو مهنية (عدد)"],["p","الالتزام بمواعيد العمل والاجتماعات %",95],["p","تنفيذ الاتفاقات والتكليفات في مواعيدها %",90]]]
 ];
 const D=[
 {n:"موارد بشرية",m:"أ. يحيى رمضان",k:[
 ["ضبط ميزانية المرتبات وسياسة الحوافز",5,"تحقيق اقل من 5% من دوران العمالة بسبب ضعف الأجور والمزايا والحوافز","• عدد الموظفين المستقيلين بسبب ضعف الرواتب ÷ إجمالي عدد الموظفين المستقيلين)*100.",[["l","دوران العمالة بسبب الأجور %",5]]],
-["إدارة شؤون العاملين والرواتب",25,"تحقيق دقة 99% من صحة صرف الرواتب  تحقيق 100% من اكتمال ملفات العاملين الذين تخطوا فترة الاختبار (3 أشهر).  تحقيق تأخير 0 يوم في موعد التسليم الحسابات سواء للمراجعة وللصرف.","• (عدد الموظفين الذين صُرفت رواتبهم صحيحة بنسبة 100% ÷ إجمالي عدد الموظفين)*100.  • (عدد مسوغات التعيين الموجودة فعلياً في الملفات ÷ إجمالي مسوغات التعيين المطلوبة لجميع الموظفين)*100.",[["p","دقة صرف الرواتب %",99],["p","اكتمال ملفات العاملين %",100],["c","أيام تأخير في تسليم الحسابات"]]],
-["الامتثال لقانون العمل والتأمينات الاجتماعية واللوائح الداخلية",15,"تحقيق 0% غرامات مكتب العمل والتأمينات.  اغلاق التحقيقات خلال 3 أيام عمل بحد اقصى.","• (عدد الشكاوى المحلولة ودياً داخل الشركة ÷ إجمالي الشكاوى والنزاعات المقدمة)*100.  • زمن اغلاق التحقيقات.",[["c","غرامات مكتب العمل والتأمينات (عدد)"],["z","زمن إغلاق التحقيقات (أيام عمل)",3]]],
-["توظيف الكفاءات وسرعة سد الفجوات التوظيفية",15,"تعيينات خلال 45 يوم من الطلب  اقل من 5% معدل دوران الموظفين الجدد (خلا 3 اشهر الاختبار)","• عدد الأيام من تاريخ اعتماد طلبا التوظيف حتى قبول العرض الوظيفي.  • (عدد الموظفين الجدد المغادرين÷ إجمالي عدد الموظفين الجدد)*100.",[["z","أيام التعيين من الطلب (بالأيام)",45],["l","دوران الموظفين الجدد %",5]]],
-["الكفاءة التشغيلية وحل المشكلات.",10,"الاولويات واتخاذ القرارات:  • تحقيق 0 تأخير في القرارات ضمن الصلاحيات.  • حل 90% من المشكلات التشغيلية ذاتيا دون التصعيد.  الإبلاغ المسبق بالمخاطر وتقديم المقترحات:  • الابلاغ عن 95% من المخاطر بشكل استباقي دون تأثر الإنتاجية أو الميزانية.  • تقديم حلول مع توصية عند تصعيد أي مشكلة اضطرارية.","الاولويات واتخاذ القرارات:  • سجلات الاخطاء الموثقة وشكاوى الادارات.  • سجل المشكلات التشغيلية.  الإبلاغ المسبق بالمخاطر وتقديم المقترحات:  • سجل الإبلاغ الاستباقي بالمخاطر.",[["c","قرارات متأخرة ضمن الصلاحيات (عدد)"],["p","مشكلات حُلّت ذاتياً دون تصعيد %",90],["p","مخاطر أُبلغ عنها استباقياً %",95],["k","",0,["تقديم حلول مع توصية عند كل تصعيد"]]]],
-["التقارير التحليلية الفعالة.",10,"رفع التقارير في مواعيدها بكفاءة:  • تحقيق 95% من التقارير المنضبطة وقتًا ومضمونًا.","رفع التقارير في مواعيدها بكفاءة:  • سجل التقارير.",[["p","تقارير منضبطة وقتاً ومضموناً %",95]]],
-["التكامل والتعاون بين الإدارات",10,"سرعة الرد والاستجابة والتعاون مع الإدارات:  • تحقيق نسبة 90% من رضا الإدارات الأخرى في استبيان التعاون والاستجابة.  التنسيق المسبق قبل القرارت المؤثرة على الإدارات الأخرى:  • تحقيق 0 إجراءات أو قرارات غير منسقة.","سرعة الرد والاستجابة والتعاون مع الإدارات:  • استبيان التعاون والاستجابة.  التنسيق المسبق قبل القرارت المؤثرة على الإدارات الأخرى:  • محاضر ومراسلات التنسيق.",[["s","نتيجة استبيان التعاون والاستجابة %",90],["c","إجراءات أو قرارات غير منسقة (عدد)"]]],
-["الامتثال المهني وبناء بيئة العمل الإيجابية",10,"تنفيذ الخطط والتعليمات المعتمدة حتى الإنجاز الكامل:  • الالتزام بنسبة 90% بالجداول الزمنية للخطط بدقة وكفاءة.  الالتزام بالسياسات والإجراءات المعتمدة والمظهر اللائق والسلوك المهني:  • تحقيق 0 مخالفات.  • تحقيق 0 شكاوى سلوكية.","تنفيذ الخطط والتعليمات المعتمدة حتى الإنجاز الكامل:  • محاضر اعتماد الخطط وتقارير نسب الانجاز من المدير العام.  الالتزام بالسياسات والإجراءات المعتمدة والمظهر اللائق والسلوك المهني:  • تقرير الجزاءات والمخالفات للمدير و فريقه من الموارد البشرية.",[["p","الالتزام بجداول الخطط %",90],["c","مخالفات (عدد)"],["c","شكاوى سلوكية (عدد)"]]]
+["إدارة شؤون العاملين والرواتب",25,"تحقيق دقة 99% من صحة صرف الرواتب تحقيق 100% من اكتمال ملفات العاملين الذين تخطوا فترة الاختبار (3 أشهر). تحقيق تأخير 0 يوم في موعد التسليم الحسابات سواء للمراجعة وللصرف.","• (عدد الموظفين الذين صُرفت رواتبهم صحيحة بنسبة 100% ÷ إجمالي عدد الموظفين)*100. • (عدد مسوغات التعيين الموجودة فعلياً في الملفات ÷ إجمالي مسوغات التعيين المطلوبة لجميع الموظفين)*100.",[["p","دقة صرف الرواتب %",99],["p","اكتمال ملفات العاملين %",100],["c","أيام تأخير في تسليم الحسابات"]]],
+["الامتثال لقانون العمل والتأمينات الاجتماعية واللوائح الداخلية",15,"تحقيق 0% غرامات مكتب العمل والتأمينات. اغلاق التحقيقات خلال 3 أيام عمل بحد اقصى.","• (عدد الشكاوى المحلولة ودياً داخل الشركة ÷ إجمالي الشكاوى والنزاعات المقدمة)*100. • زمن اغلاق التحقيقات.",[["c","غرامات مكتب العمل والتأمينات (عدد)"],["z","زمن إغلاق التحقيقات (أيام عمل)",3]]],
+["توظيف الكفاءات وسرعة سد الفجوات التوظيفية",15,"تعيينات خلال 45 يوم من الطلب اقل من 5% معدل دوران الموظفين الجدد (خلا 3 اشهر الاختبار)","• عدد الأيام من تاريخ اعتماد طلبا التوظيف حتى قبول العرض الوظيفي. • (عدد الموظفين الجدد المغادرين÷ إجمالي عدد الموظفين الجدد)*100.",[["z","أيام التعيين من الطلب (بالأيام)",45],["l","دوران الموظفين الجدد %",5]]],
+["الكفاءة التشغيلية وحل المشكلات.",10,"الاولويات واتخاذ القرارات: • تحقيق 0 تأخير في القرارات ضمن الصلاحيات. • حل 90% من المشكلات التشغيلية ذاتيا دون التصعيد. الإبلاغ المسبق بالمخاطر وتقديم المقترحات: • الابلاغ عن 95% من المخاطر بشكل استباقي دون تأثر الإنتاجية أو الميزانية. • تقديم حلول مع توصية عند تصعيد أي مشكلة اضطرارية.","الاولويات واتخاذ القرارات: • سجلات الاخطاء الموثقة وشكاوى الادارات. • سجل المشكلات التشغيلية. الإبلاغ المسبق بالمخاطر وتقديم المقترحات: • سجل الإبلاغ الاستباقي بالمخاطر.",[["c","قرارات متأخرة ضمن الصلاحيات (عدد)"],["p","مشكلات حُلّت ذاتياً دون تصعيد %",90],["p","مخاطر أُبلغ عنها استباقياً %",95],["k","",0,["تقديم حلول مع توصية عند كل تصعيد"]]]],
+["التقارير التحليلية الفعالة.",10,"رفع التقارير في مواعيدها بكفاءة: • تحقيق 95% من التقارير المنضبطة وقتًا ومضمونًا.","رفع التقارير في مواعيدها بكفاءة: • سجل التقارير.",[["p","تقارير منضبطة وقتاً ومضموناً %",95]]],
+["التكامل والتعاون بين الإدارات",10,"سرعة الرد والاستجابة والتعاون مع الإدارات: • تحقيق نسبة 90% من رضا الإدارات الأخرى في استبيان التعاون والاستجابة. التنسيق المسبق قبل القرارت المؤثرة على الإدارات الأخرى: • تحقيق 0 إجراءات أو قرارات غير منسقة.","سرعة الرد والاستجابة والتعاون مع الإدارات: • استبيان التعاون والاستجابة. التنسيق المسبق قبل القرارت المؤثرة على الإدارات الأخرى: • محاضر ومراسلات التنسيق.",[["s","نتيجة استبيان التعاون والاستجابة %",90],["c","إجراءات أو قرارات غير منسقة (عدد)"]]],
+["الامتثال المهني وبناء بيئة العمل الإيجابية",10,"تنفيذ الخطط والتعليمات المعتمدة حتى الإنجاز الكامل: • الالتزام بنسبة 90% بالجداول الزمنية للخطط بدقة وكفاءة. الالتزام بالسياسات والإجراءات المعتمدة والمظهر اللائق والسلوك المهني: • تحقيق 0 مخالفات. • تحقيق 0 شكاوى سلوكية.","تنفيذ الخطط والتعليمات المعتمدة حتى الإنجاز الكامل: • محاضر اعتماد الخطط وتقارير نسب الانجاز من المدير العام. الالتزام بالسياسات والإجراءات المعتمدة والمظهر اللائق والسلوك المهني: • تقرير الجزاءات والمخالفات للمدير و فريقه من الموارد البشرية.",[["p","الالتزام بجداول الخطط %",90],["c","مخالفات (عدد)"],["c","شكاوى سلوكية (عدد)"]]]
 ]},
 {n:"مخازن",m:"أ. عبدالسلام ابوتسنيم",k:[
 ["كفاءة وزمن استلام البضائع الواردة ودقة إثبات الإضافة",15,"دقة 100% وتسجيل وتسليم الاذون في المواعيد المقررة","أي تأخير في تسليم اذون الإضافة للحسابات عن نفس اليوم مع دقة التسجيل",[["p","دقة تسجيل الإضافة %",100],["d","أذون سُلّمت للحسابات في نفس اليوم ÷ الإجمالي"]]],
@@ -148,36 +426,44 @@ const D=[
 ["L",10],["E",10],["R",5],["T",10],["C",10],["B",5],["M",5]
 ]},
 {n:"شئون إدارية",m:"أ. حسني أحمد",k:[
-["صيانة وسلامة المرافق والأصول",15,"• تفعيل جدول صيانة وقائية وفحص دوري للمباني والأجهزة.  • توثيق 100% من الأعطال بتفاصيلها (وصف العطل، القطع، التكلفة، وموعد الصيانة القادم وغيرها من بيانات).  • تقليل الأعطال الطارئة المتكررة.","• نسبة الالتزام بتنفيذ جدول الصيانة الشهري.  • اكتمال بيانات سجل الصيانة الموثق (المكتملة ÷ الإجمالي) × 100.  • عدد الأعطال المتكررة لنفس الأصل خلال الربع.",[["p","الالتزام بتنفيذ جدول الصيانة الشهري %",100],["p","اكتمال بيانات سجل الصيانة الموثق %",100],["c","أعطال متكررة لنفس الأصل خلال الربع (عدد)"]]],
-["كفاءة الإمداد والمشتريات",15,"• توثيق 100% من طلبات الأقسام في سجل موحد سواء قُبلت أو رُفضت.  • رفع طلبات الشراء بتقدير سعر واعتماد المدير العام مسبقاً.  • الالتزام بمدة التوريد المتفق عليها وتلافي توقف العمل.","• نسبة الطلبات الموثقة بالسجل الموحد.  • نسبة المشتريات المرفقة بتقدير سعر وموافقة مسبقة.  • متوسط زمن إغلاق الطلب من الاعتماد حتى التوريد.",[["p","نسبة الطلبات الموثقة بالسجل الموحد %",100],["p","مشتريات مرفقة بتقدير سعر وموافقة مسبقة %",100],["d","طلبات وُرّدت ضمن المدة المتفق عليها ÷ الإجمالي"]]],
-["إدارة مخزن المستهلكات والعهدة النقدية",15,"• تفعيل سجل وارد ومنصرف محدّث ومطابق لبيانات الحسابات.  • جرد شهري للأصناف الأساسية وربع سنوي شامل بمطابقة ≥95%.  • تسوية العهدة شهرياً أو عند صرف 75%–80% بفواتير معتمدة.","• مطابقة سجل حركات المخزن مع إدارة الحسابات.  • محاضر الجرد الدوري (الأصناف المطابقة ÷ الإجمالي) × 100.  • محاضر وتوقيت تسوية العهدة النقدية مع المالية.",[["p","مطابقة الجرد (الأصناف المطابقة ÷ الإجمالي) %",95],["k","",0,["سجل الوارد والمنصرف محدّث ومطابق لبيانات الحسابات","جرد شهري للأصناف الأساسية في موعده","تسوية العهدة النقدية في موعدها بفواتير معتمدة"]]]],
-["إدارة الموردين والفنيين ومزودي الخدمة",10,"• قاعدة بيانات موحدة للموردين والفنيين متاحة للمدير العام وتُحدّث دورياً.  • الحصول على عرضين سعر على الأقل للمقارنة.  • استمرارية التعاون وتجنب توقف الخدمة.","• تحديث ومشاركة قاعدة بيانات الموردين والفنيين.  • نسبة الطلبات المرفقة بعرضين للمقارنة.  • عدد حالات توقف الخدمة أو النزاعات المسجلة.",[["k","",0,["قاعدة بيانات الموردين والفنيين محدّثة ومشاركة مع المدير العام"]],["p","طلبات مرفقة بعرضين للمقارنة %",100],["c","حالات توقف الخدمة أو نزاعات مسجلة (عدد)"]]],
-["الإشراف على الأمن وسلامة المنشأة",20,"• الإشراف على انضباط تأمين البوابات وتنظيم حركة الدخول والخروج للسيارات والأفراد.  • مراجعة دقة واكتمال السجلات الأمنية ودفاتر السركي دورياً.  • تحقيق 0 حوادث أو مخالفات أمنية بسبب ضعف الإشراف.","• تقارير المراجعة الدورية لسجلات البوابة ودفاتر السركي.  • عدد المخالفات أو الحوادث الأمنية المسجلة نتيجة التقصير الإشرافي.",[["k","",0,["انضباط تأمين البوابات وتنظيم حركة الدخول والخروج","مراجعة دورية لدقة واكتمال السجلات الأمنية ودفاتر السركي"]],["c","مخالفات أو حوادث أمنية بسبب ضعف الإشراف (عدد)"]]],
-["التعاون والاستجابة مع الأقسام الأخرى",10,"• الرد على طلبات وشكاوى جروب الواتساب خلال 24 ساعة عمل (ونفس اليوم للعاجل).  • خفض الشكاوى الفنية وتأخر الاستجابة المصعّدة للمدير العام.  • رضا مديري الأقسام ≥85%.","• نسبة الطلبات التي تم الرد عليها ضمن المهلة بجروب الواتساب.  • عدد الشكاوى المباشرة المصعّدة للمدير العام شهرياً.  • نتائج استبيان رضا مديري الأقسام الشهري.",[["d","طلبات جروب الواتساب التي رُدّ عليها ضمن المهلة ÷ الإجمالي"],["c","شكاوى مصعّدة للمدير العام (عدد)"],["s","نتيجة استبيان رضا مديري الأقسام %",85]]],
-["الامتثال المهني والسلوكي والانضباط الإداري",15,"• تحقيق 0 مخالفات للضوابط واللوائح الداخلية و0 شكاوى سلوكية أو مهنية.  • إرسال التقرير اليومي للمهام غير الدورية والمأموريات في موعده.  • توثيق اتفاقات الواتساب وتنفيذها في مواعيدها المحددة.","• تقرير الجزاءات والمخالفات من الموارد البشرية وسجل الشكاوى السلوكية الموثقة.  • سجل إرسال التقارير اليومية للمهام غير الدورية.  • قائمة متابعة الاتفاقات: (المنفذ في موعده ÷ الإجمالي) × 100.",[["c","مخالفات للضوابط واللوائح الداخلية (عدد)"],["c","شكاوى سلوكية أو مهنية (عدد)"],["d","تقارير يومية أُرسلت في موعدها ÷ المطلوب"],["d","اتفاقات واتساب نُفّذت في موعدها ÷ الإجمالي"]]]
+["صيانة وسلامة المرافق والأصول",15,"• تفعيل جدول صيانة وقائية وفحص دوري للمباني والأجهزة. • توثيق 100% من الأعطال بتفاصيلها (وصف العطل، القطع، التكلفة، وموعد الصيانة القادم وغيرها من بيانات). • تقليل الأعطال الطارئة المتكررة.","• نسبة الالتزام بتنفيذ جدول الصيانة الشهري. • اكتمال بيانات سجل الصيانة الموثق (المكتملة ÷ الإجمالي) × 100. • عدد الأعطال المتكررة لنفس الأصل خلال الربع.",[["p","الالتزام بتنفيذ جدول الصيانة الشهري %",100],["p","اكتمال بيانات سجل الصيانة الموثق %",100],["c","أعطال متكررة لنفس الأصل خلال الربع (عدد)"]]],
+["كفاءة الإمداد والمشتريات",15,"• توثيق 100% من طلبات الأقسام في سجل موحد سواء قُبلت أو رُفضت. • رفع طلبات الشراء بتقدير سعر واعتماد المدير العام مسبقاً. • الالتزام بمدة التوريد المتفق عليها وتلافي توقف العمل.","• نسبة الطلبات الموثقة بالسجل الموحد. • نسبة المشتريات المرفقة بتقدير سعر وموافقة مسبقة. • متوسط زمن إغلاق الطلب من الاعتماد حتى التوريد.",[["p","نسبة الطلبات الموثقة بالسجل الموحد %",100],["p","مشتريات مرفقة بتقدير سعر وموافقة مسبقة %",100],["d","طلبات وُرّدت ضمن المدة المتفق عليها ÷ الإجمالي"]]],
+["إدارة مخزن المستهلكات والعهدة النقدية",15,"• تفعيل سجل وارد ومنصرف محدّث ومطابق لبيانات الحسابات. • جرد شهري للأصناف الأساسية وربع سنوي شامل بمطابقة ≥95%. • تسوية العهدة شهرياً أو عند صرف 75%–80% بفواتير معتمدة.","• مطابقة سجل حركات المخزن مع إدارة الحسابات. • محاضر الجرد الدوري (الأصناف المطابقة ÷ الإجمالي) × 100. • محاضر وتوقيت تسوية العهدة النقدية مع المالية.",[["p","مطابقة الجرد (الأصناف المطابقة ÷ الإجمالي) %",95],["k","",0,["سجل الوارد والمنصرف محدّث ومطابق لبيانات الحسابات","جرد شهري للأصناف الأساسية في موعده","تسوية العهدة النقدية في موعدها بفواتير معتمدة"]]]],
+["إدارة الموردين والفنيين ومزودي الخدمة",10,"• قاعدة بيانات موحدة للموردين والفنيين متاحة للمدير العام وتُحدّث دورياً. • الحصول على عرضين سعر على الأقل للمقارنة. • استمرارية التعاون وتجنب توقف الخدمة.","• تحديث ومشاركة قاعدة بيانات الموردين والفنيين. • نسبة الطلبات المرفقة بعرضين للمقارنة. • عدد حالات توقف الخدمة أو النزاعات المسجلة.",[["k","",0,["قاعدة بيانات الموردين والفنيين محدّثة ومشاركة مع المدير العام"]],["p","طلبات مرفقة بعرضين للمقارنة %",100],["c","حالات توقف الخدمة أو نزاعات مسجلة (عدد)"]]],
+["الإشراف على الأمن وسلامة المنشأة",20,"• الإشراف على انضباط تأمين البوابات وتنظيم حركة الدخول والخروج للسيارات والأفراد. • مراجعة دقة واكتمال السجلات الأمنية ودفاتر السركي دورياً. • تحقيق 0 حوادث أو مخالفات أمنية بسبب ضعف الإشراف.","• تقارير المراجعة الدورية لسجلات البوابة ودفاتر السركي. • عدد المخالفات أو الحوادث الأمنية المسجلة نتيجة التقصير الإشرافي.",[["k","",0,["انضباط تأمين البوابات وتنظيم حركة الدخول والخروج","مراجعة دورية لدقة واكتمال السجلات الأمنية ودفاتر السركي"]],["c","مخالفات أو حوادث أمنية بسبب ضعف الإشراف (عدد)"]]],
+["التعاون والاستجابة مع الأقسام الأخرى",10,"• الرد على طلبات وشكاوى جروب الواتساب خلال 24 ساعة عمل (ونفس اليوم للعاجل). • خفض الشكاوى الفنية وتأخر الاستجابة المصعّدة للمدير العام. • رضا مديري الأقسام ≥85%.","• نسبة الطلبات التي تم الرد عليها ضمن المهلة بجروب الواتساب. • عدد الشكاوى المباشرة المصعّدة للمدير العام شهرياً. • نتائج استبيان رضا مديري الأقسام الشهري.",[["d","طلبات جروب الواتساب التي رُدّ عليها ضمن المهلة ÷ الإجمالي"],["c","شكاوى مصعّدة للمدير العام (عدد)"],["s","نتيجة استبيان رضا مديري الأقسام %",85]]],
+["الامتثال المهني والسلوكي والانضباط الإداري",15,"• تحقيق 0 مخالفات للضوابط واللوائح الداخلية و0 شكاوى سلوكية أو مهنية. • إرسال التقرير اليومي للمهام غير الدورية والمأموريات في موعده. • توثيق اتفاقات الواتساب وتنفيذها في مواعيدها المحددة.","• تقرير الجزاءات والمخالفات من الموارد البشرية وسجل الشكاوى السلوكية الموثقة. • سجل إرسال التقارير اليومية للمهام غير الدورية. • قائمة متابعة الاتفاقات: (المنفذ في موعده ÷ الإجمالي) × 100.",[["c","مخالفات للضوابط واللوائح الداخلية (عدد)"],["c","شكاوى سلوكية أو مهنية (عدد)"],["d","تقارير يومية أُرسلت في موعدها ÷ المطلوب"],["d","اتفاقات واتساب نُفّذت في موعدها ÷ الإجمالي"]]]
 ]},
 {n:"خدمة العملاء — مصطفى",g:"خدمة العملاء",s:"مصطفى",m:"موظف خدمة العملاء",k:CS},
 {n:"خدمة العملاء — عبدالرحمن",g:"خدمة العملاء",s:"عبدالرحمن",m:"موظف خدمة العملاء",k:CS}
 ];
 D.forEach(d=>d.k=d.k.map(e=>SH[e[0]]?{n:SH[e[0]][0],w:e[1],t:SH[e[0]][1],c:SH[e[0]][2],p:SH[e[0]][3]}:{n:e[0],w:e[1],t:e[2],c:e[3],p:e[4]}));
+
 const $=id=>document.getElementById(id);
-let S={},cur=0,arm=0;
+let S={},cur=0,arm=0,activeView='dash';
 try{S=JSON.parse(localStorage.getItem("ev2")||"{}")}catch(e){S={}}
 function save(){try{localStorage.setItem("ev2",JSON.stringify(S))}catch(e){}}
 const OP=[true,false,false,false,false];
+const KOP={}; // track open/closed state of KPI accordions: key = `${cur}_${w}_${j}`
 const nw=i=>({v:D[i].k.map(k=>k.p.map(()=>({}))),n:[]});
 function st(i){const s=S[i]||(S[i]={p:""});if(!s.w){s.w=[0,1,2,3,4].map(()=>nw(i));if(s.v){s.w[0].v=s.v;delete s.v}else s.m1=1}if(!s.m1){if(i==3)s.w.forEach(k=>{if(k.v.length>12)k.v.splice(1,1)});s.m1=1}if(s.w.length<5)s.w.push(nw(i));return s}
 const wl=i=>st(i).x5?[0,1,2,3,4]:[0,1,2,3];
 const R=t=>t>=90?["ممتاز","#15803d"]:t>=80?["جيد جداً","#0f766e"]:t>=70?["جيد","#b45309"]:t>=60?["مقبول","#c2410c"]:["ضعيف","#b91c1c"];
+
 function ps(p,x){
- const t=p[0],m=p[2],a=x.a,b=x.b;
- if(t=="k")return x.k?x.k.filter(Boolean).length/p[3].length*100:null;
- if(a==null)return null;
- if(t=="d")return b?Math.min(100,a/b*10000/(m||100)):null;
- if(t=="p"||t=="s")return Math.min(100,a/m*100);
- if(t=="c")return Math.max(0,100-25*a);
- if(m==0)return Math.max(0,100-a*10);
- return a<=m?100:Math.max(0,100-(a-m)/m*100);
+  const t=p[0],m=p[2],a=x.a,b=x.b;
+  if(t=="k")return x.k?x.k.filter(Boolean).length/p[3].length*100:null;
+  if(a==null)return null;
+  if(t=="d")return b?Math.min(100,a/b*10000/(m||100)):null;
+  if(t=="p"||t=="s")return Math.min(100,a/m*100);
+  if(t=="c")return Math.max(0,100-25*a);
+  if(m==0)return Math.max(0,100-a*10);
+  return a<=m?100:Math.max(0,100-(a-m)/m*100);
+}
+function kpiProgress(k,xs){
+  const total=k.p.length;
+  const done=k.p.filter((p,i)=>ps(p,xs[i]||{})!=null).length;
+  return {done,total,full:done===total && total>0,partial:done>0 && done<total};
 }
 function ks(k,xs){const a=k.p.map((p,i)=>ps(p,xs[i]||{})).filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null}
 function wt(i,w){return D[i].k.reduce((a,k,j)=>{const s=ks(k,st(i).w[w].v[j]);return a+(s==null?0:k.w*s/100)},0)}
@@ -185,39 +471,173 @@ function wc(i,w){return D[i].k.filter((k,j)=>ks(k,st(i).w[w].v[j])!=null).length
 function sw(i){return wl(i).filter(w=>wc(i,w)>0)}
 function tot(i){const a=sw(i);return a.length?a.reduce((s,w)=>s+wt(i,w),0)/a.length:0}
 function cnt(i){return sw(i).length}
+function deptCompletion(i){
+  const ws=wl(i), totalW=ws.length;
+  let totalKpis=0, doneKpis=0;
+  ws.forEach(w=>{
+    D[i].k.forEach((k,j)=>{
+      totalKpis++;
+      if(kpiProgress(k,st(i).w[w].v[j]).full) doneKpis++;
+    });
+  });
+  const pct=totalKpis?Math.round(doneKpis/totalKpis*100):0;
+  return {evalWeeks:cnt(i), totalWeeks:totalW, doneKpis, totalKpis, pct};
+}
+
+function setView(v){
+  activeView=v;
+  $("viewDash").classList.toggle("on",v==='dash');
+  $("viewEval").classList.toggle("on",v==='eval');
+  $("navDash").classList.toggle("on",v==='dash');
+  $("navEval").classList.toggle("on",v==='eval');
+  if(v==='dash') renderDash();
+  else draw();
+}
+function openDept(i){
+  cur=i;
+  setView('eval');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderDash(){
+  let started=0, sumScore=0, scoreCount=0, totalDoneK=0, totalAllK=0;
+  const cards=D.map((d,i)=>{
+    const t=tot(i), r=R(t), c=cnt(i), comp=deptCompletion(i);
+    if(c>0){started++; sumScore+=t; scoreCount++;}
+    totalDoneK+=comp.doneKpis; totalAllK+=comp.totalKpis;
+    const statusPill=c===0
+      ? `<span class="pill neu">لم يبدأ</span>`
+      : comp.pct===100
+        ? `<span class="pill ok">مكتمل 100%</span>`
+        : `<span class="pill warn">جاري (${comp.pct}%)</span>`;
+    return `
+      <div class="mgr-card" onclick="openDept(${i})">
+        <div class="mgr-top">
+          <div>
+            <div class="mgr-name">${d.n}</div>
+            <div class="mgr-person">${d.m}</div>
+          </div>
+          ${statusPill}
+        </div>
+        <div class="mgr-score-row">
+          <div class="mgr-score" style="color:${c?r[1]:'var(--mut)'}">${c?t.toFixed(1):'—'} <span>/ 100</span></div>
+          ${c?`<span class="pill solid" style="background:${r[1]}">${r[0]}</span>`:''}
+        </div>
+        <div class="track"><div class="fill" style="width:${comp.pct}%;background:${comp.pct===100?'var(--ok)':'var(--ac)'}"></div></div>
+        <div class="mgr-meta">
+          <span>الأسابيع: ${comp.evalWeeks} / ${comp.totalWeeks}</span>
+          <span>البنود المكتملة: ${comp.doneKpis} / ${comp.totalKpis}</span>
+        </div>
+      </div>`;
+  }).join("");
+  const avgScore=scoreCount?(sumScore/scoreCount).toFixed(1):"—";
+  const allPct=totalAllK?Math.round(totalDoneK/totalAllK*100):0;
+  $("dashStats").innerHTML=`
+    <div class="stat-box"><div class="lbl">المسؤولون المقيَّمون</div><div class="val">${started} <span class="mut" style="font-size:.95rem">/ ${D.length}</span></div><div class="sub">إدارة / موظف</div></div>
+    <div class="stat-box"><div class="lbl">متوسط الدرجات</div><div class="val" style="color:var(--ac)">${avgScore}</div><div class="sub">من 100 للمقيَّمين</div></div>
+    <div class="stat-box"><div class="lbl">نسبة اكتمال البنود</div><div class="val">${allPct}%</div><div class="sub">${totalDoneK} من ${totalAllK} بند</div></div>
+  `;
+  $("dashGrid").innerHTML=cards;
+  $("sm").innerHTML=D.map((x,i)=>{
+    const t=tot(i),r=R(t),c=cnt(i),comp=deptCompletion(i);
+    return `<tr style="cursor:pointer" onclick="openDept(${i})"><td><b>${x.n}</b><div class="mut">${x.m}</div></td><td>${comp.pct}%</td><td><b>${c?t.toFixed(1):"—"}</b></td><td>${c?`<span class="pill solid" style="background:${r[1]}">${r[0]}</span>`:"—"}</td></tr>`;
+  }).join("");
+}
+
 function pr(p,w,j,i,x){
- const t=p[0],l=p[1],m=p[2],it=p[3];
- const h={p:"المستهدف "+m+"% فأكثر",l:"الحد الأقصى "+m+"%",c:"كل حالة تخصم 25%",d:"تم ÷ الإجمالي"+(m?" (المستهدف "+m+"%)":""),z:"الحد الأقصى "+m,s:"المستهدف "+m+"%",k:""}[t];
- const inp=(k,ph)=>`<input type="number" dir="ltr" inputmode="decimal" min="0" placeholder="${ph}" value="${x[k]==null?"":x[k]}" oninput="sv(${w},${j},${i},'${k}',this.value)">`;
- const body=t=="k"?it.map((s,n)=>`<label class="ck"><input type="checkbox" ${x.k&&x.k[n]?"checked":""} onchange="tk(${w},${j},${i},${n},this.checked)"> ${s}</label>`).join(""):t=="d"?inp("a","تم")+" ÷ "+inp("b","الإجمالي"):inp("a","القيمة");
- return `<div class="pt"><div>${l} <span class="mut">${h}</span></div><div class="kr">${body}<span id="s${w}_${j}_${i}" class="mut"></span></div><details class="pn" ontoggle="if(this.open)pga(${w},${j},${i})"><summary>ملاحظات (<span id="pc${w}_${j}_${i}">${(x.n||[]).length}</span>)</summary><div id="pl${w}_${j}_${i}">${pnl(w,j,i)}</div><button class="ad" onclick="padd(${w},${j},${i})">+ إضافة نقطة</button></details></div>`;
+  const t=p[0],l=p[1],m=p[2],it=p[3];
+  const h={p:"المستهدف "+m+"% فأكثر",l:"الحد الأقصى "+m+"%",c:"كل حالة تخصم 25%",d:"تم ÷ الإجمالي"+(m?" (المستهدف "+m+"%)":""),z:"الحد الأقصى "+m,s:"المستهدف "+m+"%",k:""}[t];
+  const inp=(k,ph)=>`<input type="number" dir="ltr" inputmode="decimal" min="0" placeholder="${ph}" value="${x[k]==null?"":x[k]}" oninput="sv(${w},${j},${i},'${k}',this.value)">`;
+  const body=t=="k"?it.map((s,n)=>`<label class="ck"><input type="checkbox" ${x.k&&x.k[n]?"checked":""} onchange="tk(${w},${j},${i},${n},this.checked)"> <span>${s}</span></label>`).join(""):t=="d"?inp("a","تم")+" ÷ "+inp("b","الإجمالي"):inp("a","القيمة");
+  return `<div class="pt"><div style="font-size:.9rem;font-weight:600">${l} <span class="mut" style="font-weight:400">${h}</span></div><div class="kr">${body}<span id="s${w}_${j}_${i}" class="pill neu" style="display:none"></span></div><details class="pn" ontoggle="if(this.open)pga(${w},${j},${i})"><summary>ملاحظات (<span id="pc${w}_${j}_${i}">${(x.n||[]).length}</span>)</summary><div id="pl${w}_${j}_${i}">${pnl(w,j,i)}</div><button class="ad" onclick="padd(${w},${j},${i})">+ إضافة نقطة</button></details></div>`;
 }
+
 function draw(){
- const d=D[cur],s=st(cur);
- const gk=x=>x.g||x.n;
- $("tabs").innerHTML=D.map((x,i)=>D.findIndex(y=>gk(y)==gk(x))==i?`<button class="tab${gk(x)==gk(d)?" on":""}" onclick="cur=${i};draw()">${gk(x)}</button>`:"").join("");
- $("sub").innerHTML=d.g?D.map((x,i)=>x.g==d.g?`<button class="tab${i==cur?" on":""}" onclick="cur=${i};draw()">${x.s}</button>`:"").join(""):"";
- const kc=w=>d.k.map((k,j)=>`<div class="card"><div class="kh"><span>${j+1}. ${k.n}</span><b>${k.w}</b></div><details><summary>المستهدف ومعيار القياس</summary><div class="tx"><b>المستهدف:</b>\n${k.t}\n<b>معيار القياس:</b>\n${k.c}</div></details>${k.p.map((p,i)=>pr(p,w,j,i,s.w[w].v[j][i])).join("")}<div class="ks" id="e${w}_${j}"></div></div>`).join("");
- $("kp").innerHTML=wl(cur).map(w=>`<details class="wk" ${OP[w]?"open":""} ontoggle="OP[${w}]=this.open;if(this.open)ga(${w})"><summary>الأسبوع ${w+1}${w>3?" (إضافي)":""} — <span id="ws${w}"></span></summary>${kc(w)}<div class="card"><b>ملاحظات الأسبوع</b><div id="nl${w}">${nr(w)}</div><button class="ad" onclick="na(${w})">+ إضافة نقطة</button></div></details>`).join("")+`<div class="card"><label class="ck"><input type="checkbox" ${st(cur).x5?"checked":""} onchange="x5t(this.checked)"> تفعيل الأسبوع الخامس (يدخل في متوسط الأسابيع عند التفعيل، ولا يُحتسب عند إلغائه)</label></div>`;
- $("mg").textContent=d.m;$("pd").value=s.p;upd();
+  const d=D[cur],s=st(cur);
+  const gk=x=>x.g||x.n;
+  $("tabs").innerHTML=D.map((x,i)=>D.findIndex(y=>gk(y)==gk(x))==i?`<button class="tab${gk(x)==gk(d)?" on":""}" onclick="cur=${i};draw()">${gk(x)}</button>`:"").join("");
+  $("sub").innerHTML=d.g?D.map((x,i)=>x.g==d.g?`<button class="tab${i==cur?" on":""}" onclick="cur=${i};draw()">${x.s}</button>`:"").join(""):"";
+  const wSum=d.k.reduce((a,k)=>a+(k.w||0),0);
+  $("wtCheck").textContent=`الأوزان: ${wSum}%`;
+  $("wtCheck").className="weight-badge "+(wSum===100?"ok":"bad");
+
+  const kc=w=>d.k.map((k,j)=>{
+    const key=`${cur}_${w}_${j}`;
+    return `<details class="kpi-acc" ${KOP[key]?"open":""} ontoggle="KOP['${key}']=this.open">
+      <summary>
+        <div class="kpi-title-wrap">
+          <span class="chev">◀</span>
+          <span class="kpi-title">${j+1}. ${k.n}</span>
+        </div>
+        <div class="kpi-badges">
+          <span id="st${w}_${j}" class="pill neu">غير مكتمل</span>
+          <span id="scb${w}_${j}" class="mut" style="font-size:.78rem;font-weight:700"></span>
+          <span class="kpi-w">وزن ${k.w}</span>
+        </div>
+      </summary>
+      <div class="kpi-body">
+        <details class="meta-d"><summary>المستهدف ومعيار القياس</summary><div class="tx"><b>المستهدف:</b>\n${k.t}\n<b>معيار القياس:</b>\n${k.c}</div></details>
+        ${k.p.map((p,i)=>pr(p,w,j,i,s.w[w].v[j][i])).join("")}
+        <div class="ks" id="e${w}_${j}"></div>
+      </div>
+    </details>`;
+  }).join("");
+
+  $("kp").innerHTML=wl(cur).map(w=>`<details class="wk" ${OP[w]?"open":""} ontoggle="OP[${w}]=this.open;if(this.open)ga(${w})"><summary><span><span class="chev">◀</span>الأسبوع ${w+1}${w>3?" (إضافي)":""}</span><span id="ws${w}" class="pill neu"></span></summary><div class="wk-body">${kc(w)}<div class="card" style="margin:10px 0 2px;box-shadow:none"><b>ملاحظات الأسبوع</b><div id="nl${w}">${nr(w)}</div><button class="ad" onclick="na(${w})">+ إضافة نقطة</button></div></div></details>`).join("")+`<div class="card"><label class="ck"><input type="checkbox" ${st(cur).x5?"checked":""} onchange="x5t(this.checked)"> تفعيل الأسبوع الخامس (يدخل في متوسط الأسابيع عند التفعيل، ولا يُحتسب عند إلغائه)</label></div>`;
+  $("mg").textContent=d.m;
+  $("dn").textContent=d.n;
+  $("pd").value=s.p;
+  upd();
 }
+
 function upd(){
- const d=D[cur],s=st(cur);
- wl(cur).forEach(w=>d.k.forEach((k,j)=>{
-  const xs=s.w[w].v[j];
-  k.p.forEach((p,i)=>{const v=ps(p,xs[i]);$("s"+w+"_"+j+"_"+i).textContent=v==null?"":Math.round(v)+"%"});
-  const q=ks(k,xs);
-  $("e"+w+"_"+j).textContent=q==null?"لم يُقيَّم بعد":"درجة البند: "+Math.round(q)+"% — النقاط "+(k.w*q/100).toFixed(1)+" من "+k.w;
- }));
- const t=tot(cur),r=R(t),c=cnt(cur);
- $("sc").textContent=t.toFixed(1);
- $("rt").textContent=r[0];$("rt").style.background=r[1];$("rt").style.display=c?"":"none";
- $("pg").textContent="تم تقييم "+c+" من "+wl(cur).length+" أسابيع";
- wl(cur).forEach(w=>{$("ws"+w).textContent=wc(cur,w)?wt(cur,w).toFixed(1)+" من 100":"لم يُقيَّم"});
- $("wk").textContent=wl(cur).map(w=>"أ"+(w+1)+": "+(wc(cur,w)?wt(cur,w).toFixed(1):"—")).join("  ·  ");
- $("bar").style.width=t+"%";
- $("sm").innerHTML=D.map((x,i)=>{const t=tot(i),r=R(t),c=cnt(i);return `<tr><td>${x.n}<div class="mut">${x.m}</div></td><td>${c?t.toFixed(1):"—"}</td><td>${c?`<span class="bd" style="background:${r[1]}">${r[0]}</span>`:"—"}</td></tr>`}).join("");
+  const d=D[cur],s=st(cur);
+  wl(cur).forEach(w=>d.k.forEach((k,j)=>{
+    const xs=s.w[w].v[j];
+    k.p.forEach((p,i)=>{
+      const v=ps(p,xs[i]);
+      const el=$("s"+w+"_"+j+"_"+i);
+      if(el){
+        if(v==null){el.style.display="none";}
+        else{el.style.display="inline-flex";el.textContent=Math.round(v)+"%";}
+      }
+    });
+    const prog=kpiProgress(k,xs);
+    const stEl=$("st"+w+"_"+j);
+    if(stEl){
+      if(prog.full){stEl.className="pill ok";stEl.textContent=`مكتمل (${prog.done}/${prog.total})`;}
+      else if(prog.partial){stEl.className="pill warn";stEl.textContent=`جزئي (${prog.done}/${prog.total})`;}
+      else{stEl.className="pill neu";stEl.textContent=`غير مكتمل (0/${prog.total})`;}
+    }
+    const q=ks(k,xs);
+    const scb=$("scb"+w+"_"+j);
+    if(scb) scb.textContent=q==null?"":`${(k.w*q/100).toFixed(1)}/${k.w}`;
+    const eEl=$("e"+w+"_"+j);
+    if(eEl) eEl.textContent=q==null?"لم يُقيَّم هذا البند بعد":"درجة البند: "+Math.round(q)+"% — النقاط "+(k.w*q/100).toFixed(1)+" من "+k.w;
+  }));
+  const t=tot(cur),r=R(t),c=cnt(cur);
+  $("sc").textContent=t.toFixed(1);
+  $("rt").textContent=r[0];$("rt").style.background=r[1];$("rt").style.display=c?"inline-flex":"none";
+  $("pg").textContent="تم تقييم "+c+" من "+wl(cur).length+" أسابيع";
+  wl(cur).forEach(w=>{
+    const el=$("ws"+w);
+    if(!el) return;
+    if(wc(cur,w)){
+      const sW=wt(cur,w);
+      el.className="pill solid";
+      el.style.background=R(sW)[1];
+      el.textContent=sW.toFixed(1)+" / 100";
+    }else{
+      el.className="pill neu";
+      el.style.background="";
+      el.textContent="لم يُقيَّم";
+    }
+  });
+  $("wk").textContent=wl(cur).map(w=>"أ"+(w+1)+": "+(wc(cur,w)?wt(cur,w).toFixed(1):"—")).join(" · ");
+  $("bar").style.width=t+"%";
+  $("bar").style.background=c?r[1]:"var(--ac)";
 }
+
 function sv(w,j,i,k,v){const x=st(cur).w[w].v[j][i];x[k]=v===""?null:Math.max(0,+v);save();upd()}
 function tk(w,j,i,n,c){const x=st(cur).w[w].v[j][i];x.k=x.k||D[cur].k[j].p[i][3].map(()=>false);x.k[n]=c;save();upd()}
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -237,234 +657,234 @@ function pval(w,j,i,k,e){px(w,j,i).n[k]=e.value;save();ag(e)}
 function padd(w,j,i){const x=px(w,j,i);(x.n=x.n||[]).push("");save();prn(w,j,i);const t=document.querySelectorAll("#pl"+pid(w,j,i)+" textarea");t[t.length-1].focus()}
 function pdel(w,j,i,k){px(w,j,i).n.splice(k,1);save();prn(w,j,i)}
 function rs(){
- const b=$("rs");
- if(!arm){arm=1;b.textContent="اضغط مرة أخرى للتأكيد";setTimeout(()=>{arm=0;b.textContent="مسح تقييم هذه الإدارة"},3000);return}
- arm=0;delete S[cur];save();draw();b.textContent="مسح تقييم هذه الإدارة";
+  const b=$("rs");
+  if(!arm){arm=1;b.textContent="اضغط مرة أخرى للتأكيد";setTimeout(()=>{arm=0;b.textContent="مسح تقييم هذه الإدارة"},3000);return}
+  arm=0;delete S[cur];save();draw();b.textContent="مسح تقييم هذه الإدارة";
 }
+
 let DL=null;
 (async()=>{try{DL=await claude.use("downloads")}catch(e){}if(!DL)DL={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}}})();
 function cl(n){let s="";while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
 async function xl(){
- const m=$("xm");
- if(!DL)return;
- if(typeof ExcelJS=="undefined"){m.textContent="مكتبة Excel لم تُحمَّل، تحقق من الاتصال وأعد المحاولة.";return}
- m.textContent="جارٍ تجهيز الملف...";
- try{
-  const wb=new ExcelJS.Workbook();
-  const fill=c=>({type:"pattern",pattern:"solid",fgColor:{argb:c}}),HF=fill("FF0F766E"),IF_=fill("FFFFF7D6"),SF=fill("FFE6F2F0");
-  const hd=c=>{c.fill=HF;c.font={bold:true,color:{argb:"FFFFFFFF"}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true}};
-  const TY={p:"نسبة مقابل مستهدف",l:"نسبة (الأقل أفضل)",c:"عدّاد (كل حالة تخصم 25%)",d:"التزام بالموعد (تم ÷ الإجمالي)",z:"زمن (الأقل أفضل)",s:"استبيان",k:"قائمة إنجاز"};
-  const RT=t=>`IF(${t}>=90,"ممتاز",IF(${t}>=80,"جيد جداً",IF(${t}>=70,"جيد",IF(${t}>=60,"مقبول","ضعيف"))))`;
-  const ov=wb.addWorksheet("الملخص",{views:[{rightToLeft:true}]});
-  const fin=[];
-  D.forEach((d,di)=>{
-   const s=st(di),ws=wb.addWorksheet(d.n,{views:[{rightToLeft:true,state:"frozen",xSplit:6,ySplit:4}]});
-   [5,38,8,40,24,14].forEach((w,i)=>ws.getColumn(i+1).width=w);
-   for(let c=7;c<=21;c++)ws.getColumn(c).width=11;
-   ws.getCell("A1").value=d.n+" — "+d.m+(s.p?" — "+s.p:"");ws.getCell("A1").font={bold:true,size:14};
-   ws.getCell("B2").value="تفعيل الأسبوع الخامس (1 = مفعّل، 0 = غير مفعّل)";
-   ws.getCell("C2").value=s.x5?1:0;ws.getCell("C2").fill=IF_;
-   ["م","البند","الوزن","الجزء","نوع التتبع","المستهدف / الحد"].forEach((h,i)=>{const c=ws.getCell(4,i+1);c.value=h;hd(c)});
-   for(let w=0;w<5;w++){const b=7+3*w;ws.mergeCells(3,b,3,b+2);const c=ws.getCell(3,b);c.value="الأسبوع "+(w+1)+(w==4?" (إضافي)":"");hd(c);["القيمة","الإجمالي","الدرجة %"].forEach((h,i)=>hd(Object.assign(ws.getCell(4,b+i),{value:h})))}
-   let r=5;const rng=[];
-   d.k.forEach((k,j)=>{
-    const r0=r;
-    k.p.forEach((p,i)=>{
-     const t=p[0],mm=t=="d"?(p[2]||100):t=="k"?p[3].length:p[2];
-     ws.getCell(r,1).value=j+1;ws.getCell(r,2).value=k.n;ws.getCell(r,3).value=k.w;
-     ws.getCell(r,4).value=t=="k"?"عدد المنفَّذ من: "+p[3].join(" / "):p[1];
-     ws.getCell(r,5).value=TY[t];
-     if(mm!=null)ws.getCell(r,6).value=mm;
-     [2,4].forEach(c=>ws.getCell(r,c).alignment={wrapText:true,vertical:"top"});
-     for(let w=0;w<5;w++){
-      const b=7+3*w,x=s.w[w].v[j][i],a=cl(b)+r,bb=cl(b+1)+r,F="$F"+r;
-      const av=t=="k"?(x.k?x.k.filter(Boolean).length:null):x.a;
-      if(av!=null)ws.getCell(r,b).value=av;
-      if(t=="d"&&x.b!=null)ws.getCell(r,b+1).value=x.b;
-      ws.getCell(r,b).fill=IF_;if(t=="d")ws.getCell(r,b+1).fill=IF_;
-      let f;
-      if(t=="p"||t=="s"||t=="k")f=`IF(${a}="","",MIN(100,${a}/${F}*100))`;
-      else if(t=="c")f=`IF(${a}="","",MAX(0,100-25*${a}))`;
-      else if(t=="d")f=`IF(OR(${a}="",${bb}="",${bb}=0),"",MIN(100,${a}/${bb}*10000/${F}))`;
-      else f=p[2]==0?`IF(${a}="","",MAX(0,100-${a}*10))`:`IF(${a}="","",IF(${a}<=${F},100,MAX(0,100-(${a}-${F})/${F}*100)))`;
-      const v=ps(p,x),c=ws.getCell(r,b+2);
-      c.value={formula:f,result:v==null?"":v};c.numFmt="0.0";
-     }
-     r++;
+  const m=$("xm");
+  if(!DL)return;
+  if(typeof ExcelJS=="undefined"){m.textContent="مكتبة Excel لم تُحمَّل، تحقق من الاتصال وأعد المحاولة.";return}
+  m.textContent="جارٍ تجهيز الملف...";
+  try{
+    const wb=new ExcelJS.Workbook();
+    const fill=c=>({type:"pattern",pattern:"solid",fgColor:{argb:c}}),HF=fill("FF0F766E"),IF_=fill("FFFFF7D6"),SF=fill("FFE6F2F0");
+    const hd=c=>{c.fill=HF;c.font={bold:true,color:{argb:"FFFFFFFF"}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true}};
+    const TY={p:"نسبة مقابل مستهدف",l:"نسبة (الأقل أفضل)",c:"عدّاد (كل حالة تخصم 25%)",d:"التزام بالموعد (تم ÷ الإجمالي)",z:"زمن (الأقل أفضل)",s:"استبيان",k:"قائمة إنجاز"};
+    const RT=t=>`IF(${t}>=90,"ممتاز",IF(${t}>=80,"جيد جداً",IF(${t}>=70,"جيد",IF(${t}>=60,"مقبول","ضعيف"))))`;
+    const ov=wb.addWorksheet("الملخص",{views:[{rightToLeft:true}]});
+    const fin=[];
+    D.forEach((d,di)=>{
+      const s=st(di),ws=wb.addWorksheet(d.n,{views:[{rightToLeft:true,state:"frozen",xSplit:6,ySplit:4}]});
+      [5,38,8,40,24,14].forEach((w,i)=>ws.getColumn(i+1).width=w);
+      for(let c=7;c<=21;c++)ws.getColumn(c).width=11;
+      ws.getCell("A1").value=d.n+" — "+d.m+(s.p?" — "+s.p:"");ws.getCell("A1").font={bold:true,size:14};
+      ws.getCell("B2").value="تفعيل الأسبوع الخامس (1 = مفعّل، 0 = غير مفعّل)";
+      ws.getCell("C2").value=s.x5?1:0;ws.getCell("C2").fill=IF_;
+      ["م","البند","الوزن","الجزء","نوع التتبع","المستهدف / الحد"].forEach((h,i)=>{const c=ws.getCell(4,i+1);c.value=h;hd(c)});
+      for(let w=0;w<5;w++){const b=7+3*w;ws.mergeCells(3,b,3,b+2);const c=ws.getCell(3,b);c.value="الأسبوع "+(w+1)+(w==4?" (إضافي)":"");hd(c);["القيمة","الإجمالي","الدرجة %"].forEach((h,i)=>hd(Object.assign(ws.getCell(4,b+i),{value:h})))}
+      let r=5;const rng=[];
+      d.k.forEach((k,j)=>{
+        const r0=r;
+        k.p.forEach((p,i)=>{
+          const t=p[0],mm=t=="d"?(p[2]||100):t=="k"?p[3].length:p[2];
+          ws.getCell(r,1).value=j+1;ws.getCell(r,2).value=k.n;ws.getCell(r,3).value=k.w;
+          ws.getCell(r,4).value=t=="k"?"عدد المنفَّذ من: "+p[3].join(" / "):p[1];
+          ws.getCell(r,5).value=TY[t];
+          if(mm!=null)ws.getCell(r,6).value=mm;
+          [2,4].forEach(c=>ws.getCell(r,c).alignment={wrapText:true,vertical:"top"});
+          for(let w=0;w<5;w++){
+            const b=7+3*w,x=s.w[w].v[j][i],a=cl(b)+r,bb=cl(b+1)+r,F="$F"+r;
+            const av=t=="k"?(x.k?x.k.filter(Boolean).length:null):x.a;
+            if(av!=null)ws.getCell(r,b).value=av;
+            if(t=="d"&&x.b!=null)ws.getCell(r,b+1).value=x.b;
+            ws.getCell(r,b).fill=IF_;if(t=="d")ws.getCell(r,b+1).fill=IF_;
+            let f;
+            if(t=="p"||t=="s"||t=="k")f=`IF(${a}="","",MIN(100,${a}/${F}*100))`;
+            else if(t=="c")f=`IF(${a}="","",MAX(0,100-25*${a}))`;
+            else if(t=="d")f=`IF(OR(${a}="",${bb}="",${bb}=0),"",MIN(100,${a}/${bb}*10000/${F}))`;
+            else f=p[2]==0?`IF(${a}="","",MAX(0,100-${a}*10))`:`IF(${a}="","",IF(${a}<=${F},100,MAX(0,100-(${a}-${F})/${F}*100)))`;
+            const v=ps(p,x),c=ws.getCell(r,b+2);
+            c.value={formula:f,result:v==null?"":v};c.numFmt="0.0";
+          }
+          r++;
+        });
+        rng.push([r0,r-1]);
+      });
+      r++;ws.getCell(r,2).value="ملخص الأسابيع (درجة كل بند ونقاطه)";ws.getCell(r,2).font={bold:true};
+      r++;
+      ["م","البند","الوزن"].forEach((h,i)=>hd(Object.assign(ws.getCell(r,i+1),{value:h})));
+      for(let w=0;w<5;w++){const b=7+3*w;hd(Object.assign(ws.getCell(r,b),{value:"درجة البند %"}));hd(Object.assign(ws.getCell(r,b+1),{value:"النقاط"}))}
+      r++;const s0=r;
+      d.k.forEach((k,j)=>{
+        ws.getCell(r,1).value=j+1;ws.getCell(r,2).value=k.n;ws.getCell(r,3).value=k.w;
+        ws.getCell(r,2).alignment={wrapText:true,vertical:"top"};
+        for(let w=0;w<5;w++){
+          const b=7+3*w,sc=cl(b+2),q=ks(k,s.w[w].v[j]);
+          const c1=ws.getCell(r,b),c2=ws.getCell(r,b+1);
+          c1.value={formula:`IFERROR(AVERAGE(${sc}${rng[j][0]}:${sc}${rng[j][1]}),"")`,result:q==null?"":q};
+          c2.value={formula:`IF(${cl(b)}${r}="","",$C${r}*${cl(b)}${r}/100)`,result:q==null?"":k.w*q/100};
+          c1.numFmt=c2.numFmt="0.0";
+        }
+        r++;
+      });
+      const s1=r-1,T=[];
+      ws.getCell(r,2).value="إجمالي الأسبوع من 100";ws.getCell(r,2).font={bold:true};
+      for(let w=0;w<5;w++){
+        const b=7+3*w,sc=cl(b),pc=cl(b+1),c=ws.getCell(r,b+1);
+        c.value={formula:`IF(COUNT(${sc}${s0}:${sc}${s1})=0,"",SUM(${pc}${s0}:${pc}${s1}))`,result:wc(di,w)?wt(di,w):""};
+        c.numFmt="0.0";c.font={bold:true};c.fill=SF;T.push(pc+r);
+      }
+      r++;
+      const T4=T.slice(0,4).join(","),sum=`SUM(${T4})+IF($C$2=1,SUM(${T[4]}),0)`,cn=`COUNT(${T4})+IF($C$2=1,COUNT(${T[4]}),0)`;
+      ws.getCell(r,2).value="الدرجة النهائية من 100 (متوسط الأسابيع المقيَّمة)";ws.getCell(r,2).font={bold:true};
+      const fc=ws.getCell(r,3);fc.value={formula:`IF(${cn}=0,0,(${sum})/(${cn}))`,result:tot(di)};fc.numFmt="0.0";fc.font={bold:true};fc.fill=SF;
+      ws.getCell(r+1,2).value="التقدير";ws.getCell(r+1,2).font={bold:true};
+      ws.getCell(r+1,3).value={formula:`IF(${cn}=0,"",${RT("C"+r)})`,result:cnt(di)?R(tot(di))[0]:""};
+      fin.push([d,d.n,r]);
     });
-    rng.push([r0,r-1]);
-   });
-   r++;ws.getCell(r,2).value="ملخص الأسابيع (درجة كل بند ونقاطه)";ws.getCell(r,2).font={bold:true};
-   r++;
-   ["م","البند","الوزن"].forEach((h,i)=>hd(Object.assign(ws.getCell(r,i+1),{value:h})));
-   for(let w=0;w<5;w++){const b=7+3*w;hd(Object.assign(ws.getCell(r,b),{value:"درجة البند %"}));hd(Object.assign(ws.getCell(r,b+1),{value:"النقاط"}))}
-   r++;const s0=r;
-   d.k.forEach((k,j)=>{
-    ws.getCell(r,1).value=j+1;ws.getCell(r,2).value=k.n;ws.getCell(r,3).value=k.w;
-    ws.getCell(r,2).alignment={wrapText:true,vertical:"top"};
-    for(let w=0;w<5;w++){
-     const b=7+3*w,sc=cl(b+2),q=ks(k,s.w[w].v[j]);
-     const c1=ws.getCell(r,b),c2=ws.getCell(r,b+1);
-     c1.value={formula:`IFERROR(AVERAGE(${sc}${rng[j][0]}:${sc}${rng[j][1]}),"")`,result:q==null?"":q};
-     c2.value={formula:`IF(${cl(b)}${r}="","",$C${r}*${cl(b)}${r}/100)`,result:q==null?"":k.w*q/100};
-     c1.numFmt=c2.numFmt="0.0";
-    }
-    r++;
-   });
-   const s1=r-1,T=[];
-   ws.getCell(r,2).value="إجمالي الأسبوع من 100";ws.getCell(r,2).font={bold:true};
-   for(let w=0;w<5;w++){
-    const b=7+3*w,sc=cl(b),pc=cl(b+1),c=ws.getCell(r,b+1);
-    c.value={formula:`IF(COUNT(${sc}${s0}:${sc}${s1})=0,"",SUM(${pc}${s0}:${pc}${s1}))`,result:wc(di,w)?wt(di,w):""};
-    c.numFmt="0.0";c.font={bold:true};c.fill=SF;T.push(pc+r);
-   }
-   r++;
-   const T4=T.slice(0,4).join(","),sum=`SUM(${T4})+IF($C$2=1,SUM(${T[4]}),0)`,cn=`COUNT(${T4})+IF($C$2=1,COUNT(${T[4]}),0)`;
-   ws.getCell(r,2).value="الدرجة النهائية من 100 (متوسط الأسابيع المقيَّمة)";ws.getCell(r,2).font={bold:true};
-   const fc=ws.getCell(r,3);fc.value={formula:`IF(${cn}=0,0,(${sum})/(${cn}))`,result:tot(di)};fc.numFmt="0.0";fc.font={bold:true};fc.fill=SF;
-   ws.getCell(r+1,2).value="التقدير";ws.getCell(r+1,2).font={bold:true};
-   ws.getCell(r+1,3).value={formula:`IF(${cn}=0,"",${RT("C"+r)})`,result:cnt(di)?R(tot(di))[0]:""};
-   fin.push([d,d.n,r]);
-  });
-  ["القسم","المدير","الدرجة النهائية من 100","التقدير"].forEach((h,i)=>hd(Object.assign(ov.getCell(1,i+1),{value:h})));
-  [20,22,22,14].forEach((w,i)=>ov.getColumn(i+1).width=w);
-  fin.forEach(([d,n,r],i)=>{
-   const q="'"+n+"'!",c=ov.getCell(i+2,3);
-   ov.getCell(i+2,1).value=d.n;ov.getCell(i+2,2).value=d.m;
-   c.value={formula:q+"C"+r,result:tot(i)};c.numFmt="0.0";
-   ov.getCell(i+2,4).value={formula:q+"C"+(r+1),result:cnt(i)?R(tot(i))[0]:""};
-  });
-  const ns=wb.addWorksheet("الملاحظات",{views:[{rightToLeft:true}]});
-  ["القسم","الأسبوع","البند","الجزء","م","الملاحظة"].forEach((h,i)=>hd(Object.assign(ns.getCell(1,i+1),{value:h})));
-  [16,9,36,36,5,60].forEach((w,i)=>ns.getColumn(i+1).width=w);
-  let nr_=2;
-  const add=(a,b,c,d_,e,f)=>{[a,b,c,d_,e,f].forEach((v,i)=>{const x=ns.getCell(nr_,i+1);x.value=v;x.alignment={wrapText:true,vertical:"top"}});nr_++};
-  D.forEach((d,di)=>{
-   const s=st(di);
-   s.w.forEach((wk,w)=>{
-    if(w==4&&!s.x5)return;
-    (wk.n||[]).forEach((t,n)=>t&&add(d.n,w+1,"ملاحظات الأسبوع","",n+1,t));
-    d.k.forEach((k,j)=>k.p.forEach((p,i)=>(wk.v[j][i].n||[]).forEach((t,n)=>t&&add(d.n,w+1,k.n,p[0]=="k"?"قائمة الإنجاز":p[1],n+1,t))));
-   });
-  });
-  const buf=await wb.xlsx.writeBuffer();
-  await DL.save({filename:"تقييم-أداء-المسؤولين.xlsx",data:new Blob([buf])});
-  m.textContent="تم تجهيز الملف.";
- }catch(e){m.textContent=e&&e.code=="declined"?"تم إلغاء الحفظ.":"تعذر التصدير ("+((e&&(e.code||e.message))||"خطأ")+")"}
+    ["القسم","المدير","الدرجة النهائية من 100","التقدير"].forEach((h,i)=>hd(Object.assign(ov.getCell(1,i+1),{value:h})));
+    [20,22,22,14].forEach((w,i)=>ov.getColumn(i+1).width=w);
+    fin.forEach(([d,n,r],i)=>{
+      const q="'"+n+"'!",c=ov.getCell(i+2,3);
+      ov.getCell(i+2,1).value=d.n;ov.getCell(i+2,2).value=d.m;
+      c.value={formula:q+"C"+r,result:tot(i)};c.numFmt="0.0";
+      ov.getCell(i+2,4).value={formula:q+"C"+(r+1),result:cnt(i)?R(tot(i))[0]:""};
+    });
+    const ns=wb.addWorksheet("الملاحظات",{views:[{rightToLeft:true}]});
+    ["القسم","الأسبوع","البند","الجزء","م","الملاحظة"].forEach((h,i)=>hd(Object.assign(ns.getCell(1,i+1),{value:h})));
+    [16,9,36,36,5,60].forEach((w,i)=>ns.getColumn(i+1).width=w);
+    let nr_=2;
+    const add=(a,b,c,d_,e,f)=>{[a,b,c,d_,e,f].forEach((v,i)=>{const x=ns.getCell(nr_,i+1);x.value=v;x.alignment={wrapText:true,vertical:"top"}});nr_++};
+    D.forEach((d,di)=>{
+      const s=st(di);
+      s.w.forEach((wk,w)=>{
+        if(w==4&&!s.x5)return;
+        (wk.n||[]).forEach((t,n)=>t&&add(d.n,w+1,"ملاحظات الأسبوع","",n+1,t));
+        d.k.forEach((k,j)=>k.p.forEach((p,i)=>(wk.v[j][i].n||[]).forEach((t,n)=>t&&add(d.n,w+1,k.n,p[0]=="k"?"قائمة الإنجاز":p[1],n+1,t))));
+      });
+    });
+    const buf=await wb.xlsx.writeBuffer();
+    await DL.save({filename:"تقييم-أداء-المسؤولين.xlsx",data:new Blob([buf])});
+    m.textContent="تم تجهيز الملف.";
+  }catch(e){m.textContent=e&&e.code=="declined"?"تم إلغاء الحفظ.":"تعذر التصدير ("+((e&&(e.code||e.message))||"خطأ")+")"}
 }
 
 const XFILL=c=>({type:"pattern",pattern:"solid",fgColor:{argb:c}});
 const XH=c=>{c.fill=XFILL("FF0F766E");c.font={bold:true,color:{argb:"FFFFFFFF"}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true}};
 const TYP={p:"نسبة مقابل مستهدف",l:"نسبة (الأقل أفضل)",c:"عدّاد (كل حالة تخصم 25%)",d:"التزام بالموعد",z:"زمن (الأقل أفضل)",s:"استبيان",k:"قائمة إنجاز"};
 async function xr(){
- const m=$("xm2");
- if(!DL)return;
- if(typeof ExcelJS=="undefined"){m.textContent="مكتبة Excel لم تُحمَّل، تحقق من الاتصال وأعد المحاولة.";return}
- m.textContent="جارٍ تجهيز التقرير...";
- try{
-  const d=D[cur],s=st(cur),W=wl(cur),t=tot(cur),rt=cnt(cur)?R(t)[0]:"—";
-  const wb=new ExcelJS.Workbook();
-  const ws=wb.addWorksheet("التقرير",{views:[{rightToLeft:true}]});
-  ws.getColumn(1).width=5;ws.getColumn(2).width=46;ws.getColumn(3).width=8;
-  ws.getCell("A1").value="تقرير تقييم الأداء — "+d.n;ws.getCell("A1").font={bold:true,size:14};
-  ws.getCell("A2").value="المدير: "+d.m;
-  ws.getCell("A3").value="الفترة: "+(s.p||"—");
-  ws.getCell("A4").value="الدرجة النهائية: "+t.toFixed(1)+" من 100 — التقدير: "+rt+" — عدد الأسابيع المقيَّمة: "+cnt(cur);ws.getCell("A4").font={bold:true};
-  let r=6;
-  ["م","البند","الوزن"].forEach((h,i)=>{const c=ws.getCell(r,i+1);c.value=h;XH(c)});
-  W.forEach((w,x)=>{const b=4+2*x;ws.getColumn(b).width=11;ws.getColumn(b+1).width=10;[["أ"+(w+1)+" — درجة %",b],["أ"+(w+1)+" — نقاط",b+1]].forEach(([h,c])=>{const e=ws.getCell(r,c);e.value=h;XH(e)})});
-  const ac=4+2*W.length;ws.getColumn(ac).width=14;{const e=ws.getCell(r,ac);e.value="متوسط درجة البند %";XH(e)}
-  r++;
-  d.k.forEach((k,j)=>{
-   ws.getCell(r,1).value=j+1;ws.getCell(r,2).value=k.n;ws.getCell(r,3).value=k.w;ws.getCell(r,2).alignment={wrapText:true,vertical:"top"};
-   const sc=[];
-   W.forEach((w,x)=>{const q=ks(k,s.w[w].v[j]),b=4+2*x;if(q!=null){sc.push(q);ws.getCell(r,b).value=+q.toFixed(1);ws.getCell(r,b+1).value=+(k.w*q/100).toFixed(1)}});
-   if(sc.length)ws.getCell(r,ac).value=+(sc.reduce((a,v)=>a+v,0)/sc.length).toFixed(1);
-   r++;
-  });
-  ws.getCell(r,2).value="إجمالي الأسبوع من 100";ws.getCell(r,2).font={bold:true};
-  W.forEach((w,x)=>{const c=ws.getCell(r,5+2*x);if(wc(cur,w))c.value=+wt(cur,w).toFixed(1);c.font={bold:true};c.fill=XFILL("FFE6F2F0")});
-  r++;
-  ws.getCell(r,2).value="الدرجة النهائية (متوسط الأسابيع المقيَّمة)";ws.getCell(r,2).font={bold:true};
-  {const c=ws.getCell(r,3);c.value=+t.toFixed(1);c.font={bold:true};c.fill=XFILL("FFE6F2F0")}
-  ws.getCell(r+1,2).value="التقدير";ws.getCell(r+1,2).font={bold:true};ws.getCell(r+1,3).value=rt;
-  const dt=wb.addWorksheet("التفاصيل",{views:[{rightToLeft:true}]});
-  ["البند","الجزء","نوع التتبع","المستهدف / الحد","الأسبوع","القيمة","الإجمالي","الدرجة %","الملاحظات"].forEach((h,i)=>{XH(Object.assign(dt.getCell(1,i+1),{value:h}))});
-  [38,38,22,14,9,10,10,10,50].forEach((w,i)=>dt.getColumn(i+1).width=w);
-  let q=2;
-  W.forEach(w=>d.k.forEach((k,j)=>k.p.forEach((p,i)=>{
-   const x=s.w[w].v[j][i],tp=p[0],nt=(x.n||[]).filter(Boolean);
-   if(!(x.a!=null||x.b!=null||x.k||nt.length))return;
-   const mm=tp=="d"?(p[2]||100):tp=="k"?p[3].length:p[2],v=ps(p,x);
-   const row=[k.n,tp=="k"?"قائمة الإنجاز: "+p[3].join(" / "):p[1],TYP[tp],mm==null?"":mm,w+1,tp=="k"?(x.k?x.k.filter(Boolean).length+" من "+p[3].length:""):(x.a==null?"":x.a),tp=="d"&&x.b!=null?x.b:"",v==null?"":+v.toFixed(1),nt.map((z,n)=>(n+1)+". "+z).join("\n")];
-   row.forEach((val,c)=>{const e=dt.getCell(q,c+1);e.value=val;e.alignment={wrapText:true,vertical:"top"}});
-   q++;
-  })));
-  const tg=wb.addWorksheet("المستهدفات",{views:[{rightToLeft:true}]});
-  ["م","البند","الوزن","المستهدف","معيار القياس"].forEach((h,i)=>{XH(Object.assign(tg.getCell(1,i+1),{value:h}))});
-  [5,40,8,60,60].forEach((w,i)=>tg.getColumn(i+1).width=w);
-  d.k.forEach((k,j)=>[j+1,k.n,k.w,k.t,k.c].forEach((val,c)=>{const e=tg.getCell(j+2,c+1);e.value=val;e.alignment={wrapText:true,vertical:"top"}}));
-  const wn=wb.addWorksheet("ملاحظات الأسابيع",{views:[{rightToLeft:true}]});
-  ["الأسبوع","م","الملاحظة"].forEach((h,i)=>{XH(Object.assign(wn.getCell(1,i+1),{value:h}))});
-  [9,5,80].forEach((w,i)=>wn.getColumn(i+1).width=w);
-  let u=2;
-  W.forEach(w=>(s.w[w].n||[]).forEach((z,n)=>{if(!z)return;[w+1,n+1,z].forEach((val,c)=>{const e=wn.getCell(u,c+1);e.value=val;e.alignment={wrapText:true,vertical:"top"}});u++}));
-  const buf=await wb.xlsx.writeBuffer();
-  await DL.save({filename:"تقرير-"+d.n+".xlsx",data:new Blob([buf])});
-  m.textContent="تم تجهيز التقرير.";
- }catch(e){m.textContent=e&&e.code=="declined"?"تم إلغاء الحفظ.":"تعذر التصدير ("+((e&&(e.code||e.message))||"خطأ")+")"}
+  const m=$("xm2");
+  if(!DL)return;
+  if(typeof ExcelJS=="undefined"){m.textContent="مكتبة Excel لم تُحمَّل، تحقق من الاتصال وأعد المحاولة.";return}
+  m.textContent="جارٍ تجهيز التقرير...";
+  try{
+    const d=D[cur],s=st(cur),W=wl(cur),t=tot(cur),rt=cnt(cur)?R(t)[0]:"—";
+    const wb=new ExcelJS.Workbook();
+    const ws=wb.addWorksheet("التقرير",{views:[{rightToLeft:true}]});
+    ws.getColumn(1).width=5;ws.getColumn(2).width=46;ws.getColumn(3).width=8;
+    ws.getCell("A1").value="تقرير تقييم الأداء — "+d.n;ws.getCell("A1").font={bold:true,size:14};
+    ws.getCell("A2").value="المدير: "+d.m;
+    ws.getCell("A3").value="الفترة: "+(s.p||"—");
+    ws.getCell("A4").value="الدرجة النهائية: "+t.toFixed(1)+" من 100 — التقدير: "+rt+" — عدد الأسابيع المقيَّمة: "+cnt(cur);ws.getCell("A4").font={bold:true};
+    let r=6;
+    ["م","البند","الوزن"].forEach((h,i)=>{const c=ws.getCell(r,i+1);c.value=h;XH(c)});
+    W.forEach((w,x)=>{const b=4+2*x;ws.getColumn(b).width=11;ws.getColumn(b+1).width=10;[["أ"+(w+1)+" — درجة %",b],["أ"+(w+1)+" — نقاط",b+1]].forEach(([h,c])=>{const e=ws.getCell(r,c);e.value=h;XH(e)})});
+    const ac=4+2*W.length;ws.getColumn(ac).width=14;{const e=ws.getCell(r,ac);e.value="متوسط درجة البند %";XH(e)}
+    r++;
+    d.k.forEach((k,j)=>{
+      ws.getCell(r,1).value=j+1;ws.getCell(r,2).value=k.n;ws.getCell(r,3).value=k.w;ws.getCell(r,2).alignment={wrapText:true,vertical:"top"};
+      const sc=[];
+      W.forEach((w,x)=>{const q=ks(k,s.w[w].v[j]),b=4+2*x;if(q!=null){sc.push(q);ws.getCell(r,b).value=+q.toFixed(1);ws.getCell(r,b+1).value=+(k.w*q/100).toFixed(1)}});
+      if(sc.length)ws.getCell(r,ac).value=+(sc.reduce((a,v)=>a+v,0)/sc.length).toFixed(1);
+      r++;
+    });
+    ws.getCell(r,2).value="إجمالي الأسبوع من 100";ws.getCell(r,2).font={bold:true};
+    W.forEach((w,x)=>{const c=ws.getCell(r,5+2*x);if(wc(cur,w))c.value=+wt(cur,w).toFixed(1);c.font={bold:true};c.fill=XFILL("FFE6F2F0")});
+    r++;
+    ws.getCell(r,2).value="الدرجة النهائية (متوسط الأسابيع المقيَّمة)";ws.getCell(r,2).font={bold:true};
+    {const c=ws.getCell(r,3);c.value=+t.toFixed(1);c.font={bold:true};c.fill=XFILL("FFE6F2F0")}
+    ws.getCell(r+1,2).value="التقدير";ws.getCell(r+1,2).font={bold:true};ws.getCell(r+1,3).value=rt;
+    const dt=wb.addWorksheet("التفاصيل",{views:[{rightToLeft:true}]});
+    ["البند","الجزء","نوع التتبع","المستهدف / الحد","الأسبوع","القيمة","الإجمالي","الدرجة %","الملاحظات"].forEach((h,i)=>{XH(Object.assign(dt.getCell(1,i+1),{value:h}))});
+    [38,38,22,14,9,10,10,10,50].forEach((w,i)=>dt.getColumn(i+1).width=w);
+    let q=2;
+    W.forEach(w=>d.k.forEach((k,j)=>k.p.forEach((p,i)=>{
+      const x=s.w[w].v[j][i],tp=p[0],nt=(x.n||[]).filter(Boolean);
+      if(!(x.a!=null||x.b!=null||x.k||nt.length))return;
+      const mm=tp=="d"?(p[2]||100):tp=="k"?p[3].length:p[2],v=ps(p,x);
+      const row=[k.n,tp=="k"?"قائمة الإنجاز: "+p[3].join(" / "):p[1],TYP[tp],mm==null?"":mm,w+1,tp=="k"?(x.k?x.k.filter(Boolean).length+" من "+p[3].length:""):(x.a==null?"":x.a),tp=="d"&&x.b!=null?x.b:"",v==null?"":+v.toFixed(1),nt.map((z,n)=>(n+1)+". "+z).join("\n")];
+      row.forEach((val,c)=>{const e=dt.getCell(q,c+1);e.value=val;e.alignment={wrapText:true,vertical:"top"}});
+      q++;
+    })));
+    const tg=wb.addWorksheet("المستهدفات",{views:[{rightToLeft:true}]});
+    ["م","البند","الوزن","المستهدف","معيار القياس"].forEach((h,i)=>{XH(Object.assign(tg.getCell(1,i+1),{value:h}))});
+    [5,40,8,60,60].forEach((w,i)=>tg.getColumn(i+1).width=w);
+    d.k.forEach((k,j)=>[j+1,k.n,k.w,k.t,k.c].forEach((val,c)=>{const e=tg.getCell(j+2,c+1);e.value=val;e.alignment={wrapText:true,vertical:"top"}}));
+    const wn=wb.addWorksheet("ملاحظات الأسابيع",{views:[{rightToLeft:true}]});
+    ["الأسبوع","م","الملاحظة"].forEach((h,i)=>{XH(Object.assign(wn.getCell(1,i+1),{value:h}))});
+    [9,5,80].forEach((w,i)=>wn.getColumn(i+1).width=w);
+    let u=2;
+    W.forEach(w=>(s.w[w].n||[]).forEach((z,n)=>{if(!z)return;[w+1,n+1,z].forEach((val,c)=>{const e=wn.getCell(u,c+1);e.value=val;e.alignment={wrapText:true,vertical:"top"}});u++}));
+    const buf=await wb.xlsx.writeBuffer();
+    await DL.save({filename:"تقرير-"+d.n+".xlsx",data:new Blob([buf])});
+    m.textContent="تم تجهيز التقرير.";
+  }catch(e){m.textContent=e&&e.code=="declined"?"تم إلغاء الحفظ.":"تعذر التصدير ("+((e&&(e.code||e.message))||"خطأ")+")"}
 }
+
 function bkl(){let t="";try{t=localStorage.getItem("evbk")||""}catch(e){}$("bl").textContent=t?"آخر نسخة احتياطية: "+t.slice(0,10):"لم تُحفظ نسخة احتياطية بعد."}
 async function bk(){
- const m=$("bm");if(!DL)return;
- try{
-  await DL.save({filename:"نسخة-تقييم-الأداء-"+new Date().toISOString().slice(0,10)+".json",data:new Blob([JSON.stringify({app:"mgr-eval",v:2,at:new Date().toISOString(),data:S})],{type:"application/json"})});
-  try{localStorage.setItem("evbk",new Date().toISOString())}catch(e){}
-  bkl();m.textContent="تم تجهيز النسخة الاحتياطية.";
- }catch(e){m.textContent=e&&e.code=="declined"?"تم إلغاء الحفظ.":"تعذر الحفظ ("+((e&&(e.code||e.message))||"خطأ")+")"}
+  const m=$("bm");if(!DL)return;
+  try{
+    await DL.save({filename:"نسخة-تقييم-الأداء-"+new Date().toISOString().slice(0,10)+".json",data:new Blob([JSON.stringify({app:"mgr-eval",v:2,at:new Date().toISOString(),data:S})],{type:"application/json"})});
+    try{localStorage.setItem("evbk",new Date().toISOString())}catch(e){}
+    bkl();m.textContent="تم تجهيز النسخة الاحتياطية.";
+  }catch(e){m.textContent=e&&e.code=="declined"?"تم إلغاء الحفظ.":"تعذر الحفظ ("+((e&&(e.code||e.message))||"خطأ")+")"}
 }
 let PEND=null;
 function rf(inp){
- const f=inp.files[0];if(!f)return;
- const rd=new FileReader();
- rd.onload=()=>{
-  try{const o=JSON.parse(rd.result);if(!o||o.app!="mgr-eval"||!o.data||typeof o.data!="object")throw 0;PEND=o.data;$("bm").textContent="الملف سليم. اضغط تأكيد لاستبدال البيانات الحالية.";$("bkc").style.display=""}
-  catch(e){PEND=null;$("bkc").style.display="none";$("bm").textContent="الملف غير صالح."}
-  inp.value="";
- };
- rd.readAsText(f);
+  const f=inp.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{const o=JSON.parse(rd.result);if(!o||o.app!="mgr-eval"||!o.data||typeof o.data!="object")throw 0;PEND=o.data;$("bm").textContent="الملف سليم. اضغط تأكيد لاستبدال البيانات الحالية.";$("bkc").style.display=""}
+    catch(e){PEND=null;$("bkc").style.display="none";$("bm").textContent="الملف غير صالح."}
+    inp.value="";
+  };
+  rd.readAsText(f);
 }
 function bkok(){
- if(!PEND)return;
- const old=S;
- try{S=PEND;PEND=null;save();draw();$("bm").textContent="تم استرجاع النسخة."}
- catch(e){S=old;save();draw();$("bm").textContent="تعذر الاسترجاع، بقيت البيانات الحالية."}
- $("bkc").style.display="none";
+  if(!PEND)return;
+  const old=S;
+  try{S=PEND;PEND=null;save();if(activeView==='dash')renderDash();else draw();$("bm").textContent="تم استرجاع النسخة."}
+  catch(e){S=old;save();if(activeView==='dash')renderDash();else draw();$("bm").textContent="تعذر الاسترجاع، بقيت البيانات الحالية."}
+  $("bkc").style.display="none";
 }
 async function dl(){
- const m=$("bm");if(!DL)return;
- try{
-  const c=document.documentElement.cloneNode(true);
-  ["tabs","sub","kp","sm"].forEach(id=>{c.querySelector("#"+id).innerHTML=""});
-  c.querySelectorAll("script").forEach(e=>{if(!((e.src||"").includes("exceljs")||e.textContent.includes("const SH=")))e.remove()});
-  await DL.save({filename:"تقييم-أداء-المسؤولين.html",data:new Blob(["<!DOCTYPE html>\n"+c.outerHTML],{type:"text/html"})});
-  m.textContent="تم تجهيز نسخة التطبيق.";
- }catch(e){m.textContent=e&&e.code=="declined"?"تم إلغاء الحفظ.":"تعذر التنزيل ("+((e&&(e.code||e.message))||"خطأ")+")"}
+  const m=$("bm");if(!DL)return;
+  try{
+    const c=document.documentElement.cloneNode(true);
+    ["tabs","sub","kp","sm","dashStats","dashGrid"].forEach(id=>{const el=c.querySelector("#"+id);if(el)el.innerHTML=""});
+    c.querySelectorAll("script").forEach(e=>{if(!((e.src||"").includes("exceljs")||e.textContent.includes("const SH=")))e.remove()});
+    await DL.save({filename:"تقييم-أداء-المسؤولين.html",data:new Blob(["<!DOCTYPE html>\n"+c.outerHTML],{type:"text/html"})});
+    m.textContent="تم تجهيز نسخة التطبيق.";
+  }catch(e){m.textContent=e&&e.code=="declined"?"تم إلغاء الحفظ.":"تعذر التنزيل ("+((e&&(e.code||e.message))||"خطأ")+")"}
 }
 
 const API_URL = "https://script.google.com/macros/s/AKfycbxO95KutJA7amBvo7pyvpR7O0W2DD71rKB2LjWxn3MAMRGTdALF-bZYMLIg8MHOLSQk/exec";
-
 function setSyncMsg(txt, isErr){
   const el = $("syncMsg");
   if(!el) return;
   el.textContent = txt;
-  el.style.color = isErr ? "#b91c1c" : "";
+  el.style.color = isErr ? "var(--bad)" : "var(--mut)";
 }
-
 async function syncSaveDept(){
   const btn = $("btnSaveD");
   btn.disabled = true;
-  setSyncMsg("جارٍ حفظ الإدارة في Google Sheets...");
+  setSyncMsg("جارٍ الحفظ...");
   try {
     const res = await fetch(API_URL, {
       method: "POST",
@@ -474,21 +894,15 @@ async function syncSaveDept(){
     const json = await res.json();
     if(json.ok){
       const t = new Date().toLocaleTimeString("ar-EG", {hour:"2-digit", minute:"2-digit"});
-      setSyncMsg("✓ تم الحفظ في الشيت (" + t + ")");
-    } else {
-      setSyncMsg("خطأ: " + (json.error || "غير معروف"), true);
-    }
-  } catch(e) {
-    setSyncMsg("تعذر الاتصال بالشيت، تحقق من الإنترنت أو الرابط.", true);
-  } finally {
-    btn.disabled = false;
-  }
+      setSyncMsg("✓ تم الحفظ (" + t + ")");
+    } else setSyncMsg("خطأ: " + (json.error || "غير معروف"), true);
+  } catch(e) { setSyncMsg("تعذر الاتصال بالشيت.", true); }
+  finally { btn.disabled = false; }
 }
-
 async function syncSaveAll(){
   const btn = $("btnSaveAll");
   btn.disabled = true;
-  setSyncMsg("جارٍ حفظ كل الإدارات...");
+  setSyncMsg("جارٍ حفظ الكل...");
   try {
     const payload = {};
     D.forEach((_, i) => { if(S[i]) payload[i] = S[i]; });
@@ -500,21 +914,15 @@ async function syncSaveAll(){
     const json = await res.json();
     if(json.ok){
       const t = new Date().toLocaleTimeString("ar-EG", {hour:"2-digit", minute:"2-digit"});
-      setSyncMsg("✓ تم حفظ كل الإدارات (" + t + ")");
-    } else {
-      setSyncMsg("خطأ: " + (json.error || "غير معروف"), true);
-    }
-  } catch(e) {
-    setSyncMsg("تعذر الاتصال بالشيت.", true);
-  } finally {
-    btn.disabled = false;
-  }
+      setSyncMsg("✓ حفظ الكل (" + t + ")");
+    } else setSyncMsg("خطأ: " + (json.error || "غير معروف"), true);
+  } catch(e) { setSyncMsg("تعذر الاتصال بالشيت.", true); }
+  finally { btn.disabled = false; }
 }
-
 async function syncLoad(){
   const btn = $("btnLoad");
   btn.disabled = true;
-  setSyncMsg("جارٍ جلب البيانات من الشيت...");
+  setSyncMsg("جارٍ الجلب...");
   try {
     const res = await fetch(API_URL + "?action=load");
     const json = await res.json();
@@ -538,19 +946,13 @@ async function syncLoad(){
         });
       });
       save();
-      draw();
+      if(activeView==='dash') renderDash(); else draw();
       const t = new Date().toLocaleTimeString("ar-EG", {hour:"2-digit", minute:"2-digit"});
-      setSyncMsg("✓ تم الجلب والتحديث (" + t + ")");
-    } else {
-      setSyncMsg("خطأ: " + (json.error || "لم يتم العثور على بيانات"), true);
-    }
-  } catch(e) {
-    setSyncMsg("تعذر جلب البيانات من الشيت.", true);
-  } finally {
-    btn.disabled = false;
-  }
+      setSyncMsg("✓ تم التحديث (" + t + ")");
+    } else setSyncMsg("خطأ: " + (json.error || "لا توجد بيانات"), true);
+  } catch(e) { setSyncMsg("تعذر جلب البيانات.", true); }
+  finally { btn.disabled = false; }
 }
-
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -558,8 +960,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 bkl();
-
-draw();
+renderDash();
 </script>
 </body>
 </html>
