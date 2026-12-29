@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mgr-eval-v1';
+const CACHE_NAME = 'mgr-eval-v2';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon.svg'
 ];
 
 self.addEventListener('install', (e) => {
@@ -22,7 +23,6 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  // لا نخزن طلبات المزامنة مع Google Apps Script
   if (e.request.url.includes('script.google.com') || e.request.method !== 'GET') {
     return;
   }
