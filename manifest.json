@@ -1,0 +1,12 @@
+{
+  "name": "تقييم أداء المسؤولين",
+  "short_name": "تقييم الأداء",
+  "description": "نظام متابعة تقييم أداء المديرين والإدارات ومزامنتها مع Google Sheets",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f6f2",
+  "theme_color": "#0f766e",
+  "dir": "rtl",
+  "lang": "ar"
+}
