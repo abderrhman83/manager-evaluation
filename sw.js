@@ -1,9 +1,9 @@
-const CACHE_NAME = 'mgr-eval-v2';
+const CACHE_NAME = 'mgr-eval-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.png'
 ];
 
 self.addEventListener('install', (e) => {
